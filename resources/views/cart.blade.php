@@ -52,7 +52,7 @@
                 <div class="d-flex align-items-center gap-3">
                     <span class="fs-2">🎉</span>
                     <div>
-                        <strong class="d-block text-dark fw-bold" id="fridayDealTitle">Special Friday Offer Unlocked!</strong>
+                        <strong class="d-block text-dark fw-bold" id="fridayDealTitle">Special Offer Unlocked!</strong>
                         <span class="text-secondary small" id="fridayDealDesc">
                             You have 2+ items in your cart! Choose any 1 Short Kurti for just <strong class="text-danger fw-bold">₹500</strong>.
                         </span>

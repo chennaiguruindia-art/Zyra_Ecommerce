@@ -305,7 +305,7 @@ class CartController extends Controller
                 // If qty == 1, unit price is 500
                 // If qty > 1, average unit price or display deal note
                 $item['price'] = \App\Services\PricingService::FRIDAY_SHORT_KURTI_PRICE;
-                $item['friday_deal_note'] = 'Friday Offer: 1st piece ₹500';
+                $item['friday_deal_note'] = 'Special Offer: 1st piece ₹500';
                 $item['line_total'] = \App\Services\PricingService::FRIDAY_SHORT_KURTI_PRICE + ($origPrice * ($qty - 1));
             } else {
                 $item['friday_deal_applied'] = false;

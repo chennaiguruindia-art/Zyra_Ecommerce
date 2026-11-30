@@ -663,7 +663,7 @@ const ZyraCart = {
 
             const isDealApplied = item.friday_deal_applied;
             const dealBadge = isDealApplied 
-                ? `<span class="badge bg-danger ms-1">Friday Offer: 1st pc @ ₹500</span>` 
+                ? `<span class="badge bg-danger ms-1">Special Offer: 1st pc @ ₹500</span>` 
                 : '';
 
             rowsHtml += `
@@ -703,15 +703,14 @@ const ZyraCart = {
 
         if (tableBody) tableBody.innerHTML = rowsHtml;
 
-        // Manage Friday Deal Banner
+        // Manage Special Short Kurti Deal Banner (Applicable All Days)
         const fridayBanner = document.getElementById('fridayDealBanner');
-        const isFriday = new Date().getDay() === 5; // 5 is Friday
         if (fridayBanner) {
-            if (isFriday && nonShortCount >= 2) {
+            if (nonShortCount >= 2) {
                 fridayBanner.style.display = 'block';
                 const desc = document.getElementById('fridayDealDesc');
                 if (shortKurtiCount > 0) {
-                    if (desc) desc.innerHTML = `Awesome! Your Friday Offer is applied: 1 Short Kurti is discounted to <strong class="text-danger fw-bold">₹500</strong>!`;
+                    if (desc) desc.innerHTML = `Awesome! Your Special Offer is applied: 1 Short Kurti is discounted to <strong class="text-danger fw-bold">₹500</strong>!`;
                 } else {
                     if (desc) desc.innerHTML = `You have 2+ items in your cart! Choose any 1 Short Kurti for just <strong class="text-danger fw-bold">₹500</strong>.`;
                 }

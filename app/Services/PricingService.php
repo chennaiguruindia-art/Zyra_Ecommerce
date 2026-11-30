@@ -17,11 +17,12 @@ class PricingService
     public const FRIDAY_SHORT_KURTI_PRICE = 500.0;
 
     /**
-     * Check if Special Friday Deal is currently active.
+     * Check if Special Short Kurti Deal is currently active.
+     * Updated to be applicable all days.
      */
     public function isFridayDealActive(): bool
     {
-        return Carbon::now()->isFriday() || config('app.force_friday_deal', false);
+        return true;
     }
 
     /**

@@ -507,7 +507,7 @@ class ChatBotController extends Controller
             '1. <b>FIRSTORDER</b> — Get <b>₹100 Flat OFF</b> on your very first order!<br><br>' .
             '2. <b>ZYRA300</b> — Purchase for ₹3,000+ to win a <b>₹250 OFF coupon</b> for your next order!<br><br>' .
             '3. <b>ZYRA500</b> — Purchase for ₹5,000+ to win a <b>₹500 OFF coupon</b> for your next order!<br><br>' .
-            '✨ <i>Special Friday Offer:</i> Buy any 2+ items on Friday and get 1 Short Kurti for just <b>₹500</b>!<br><br>' .
+            '✨ <i>Special Offer:</i> Buy any 2+ items and get 1 Short Kurti for just <b>₹500</b>!<br><br>' .
             'Apply your code at checkout. <a href="/shop">Start shopping →</a>';
     }
 
