@@ -477,10 +477,6 @@ const ZyraCart = {
         const checkoutBtn = document.getElementById('miniCartCheckoutBtn');
         const viewCartBtn = document.getElementById('miniCartViewCartBtn');
         const countBadge = document.getElementById('miniCartItemCountBadge');
-        const offersSection = document.getElementById('miniCartOffersSection');
-        const couponInput = document.getElementById('miniCartCouponInput');
-        const applyCouponBtn = document.getElementById('miniCartApplyCouponBtn');
-        const feedbackEl = document.getElementById('miniCartCouponFeedback');
 
         if (!container) return;
 
@@ -506,14 +502,12 @@ const ZyraCart = {
             if (origPriceEl) origPriceEl.style.display = 'none';
             if (discountBadgeEl) discountBadgeEl.style.display = 'none';
             if (savingsStripEl) savingsStripEl.style.display = 'none';
-            if (offersSection) offersSection.style.display = 'none';
             if (checkoutBtn) checkoutBtn.classList.add('disabled');
             this.updateLoyaltyUpsellWidgets(0);
             return;
         }
 
         if (checkoutBtn) checkoutBtn.classList.remove('disabled');
-        if (offersSection) offersSection.style.display = 'block';
 
         let html = '';
         cart.forEach((item, index) => {
@@ -587,43 +581,6 @@ const ZyraCart = {
             if (savingsValEl) savingsValEl.textContent = `₹${totalSavings}`;
         } else {
             if (savingsStripEl) savingsStripEl.style.display = 'none';
-        }
-
-        // Update Coupon Feedback State
-        if (appliedCoupon) {
-            if (couponInput) {
-                couponInput.value = appliedCoupon.code;
-                couponInput.disabled = true;
-            }
-            if (applyCouponBtn) {
-                applyCouponBtn.disabled = true;
-                applyCouponBtn.textContent = 'Applied';
-            }
-            if (feedbackEl) {
-                feedbackEl.style.display = 'block';
-                feedbackEl.innerHTML = `
-                    <div class="alert alert-success py-2 px-3 d-flex justify-content-between align-items-center mb-0 small rounded-2 border-0" style="background: #ECFDF5; color: #065F46;">
-                        <div>
-                            <i class="bi bi-check-circle-fill text-success me-1"></i>
-                            Coupon <strong>${appliedCoupon.code}</strong> applied! You saved <strong>₹${discount}</strong>
-                        </div>
-                        <button type="button" class="btn btn-sm btn-link text-danger p-0 ms-2 text-decoration-none fw-bold" onclick="ZyraCart.removeCoupon()">
-                            Remove
-                        </button>
-                    </div>
-                `;
-            }
-        } else {
-            if (couponInput) {
-                couponInput.disabled = false;
-            }
-            if (applyCouponBtn) {
-                applyCouponBtn.disabled = false;
-                applyCouponBtn.textContent = 'Apply';
-            }
-            if (feedbackEl && !feedbackEl.querySelector('.alert-danger')) {
-                feedbackEl.style.display = 'none';
-            }
         }
 
         this.updateLoyaltyUpsellWidgets(subtotal);
