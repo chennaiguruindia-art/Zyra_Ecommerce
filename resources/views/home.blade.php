@@ -11,7 +11,12 @@
 
 @push('styles')
 {{-- Preload Largest Contentful Paint (LCP) Hero Banner for Instant Mobile & Desktop Render --}}
-<link rel="preload" as="image" href="{{ asset('images/banners/Banner 1.png') }}" fetchpriority="high">
+@php
+    $heroMobileVer = @filemtime(public_path('images/banners/Banner 1-mobile.webp')) ?: 1;
+    $heroDesktopVer = @filemtime(public_path('images/banners/Banner 1.webp')) ?: 1;
+@endphp
+<link rel="preload" as="image" href="{{ asset('images/banners/Banner 1-mobile.webp') }}?v={{ $heroMobileVer }}" type="image/webp" media="(max-width: 768px)" fetchpriority="high">
+<link rel="preload" as="image" href="{{ asset('images/banners/Banner 1.webp') }}?v={{ $heroDesktopVer }}" type="image/webp" media="(min-width: 769px)" fetchpriority="high">
 
 <style>
 /* ==========================================================================
@@ -56,6 +61,7 @@
     border-radius: 0;
     overflow: hidden;
     background-color: transparent;
+    aspect-ratio: 2080 / 756;
     box-shadow: none;
 }
 
@@ -63,6 +69,7 @@
     position: relative;
     width: 100%;
     overflow: hidden;
+    aspect-ratio: 2080 / 756;
 }
 
 #zyraHeroCarousel .carousel-item {
@@ -73,6 +80,7 @@
     display: block;
     width: 100%;
     height: auto;
+    aspect-ratio: 2080 / 756;
     object-fit: cover;
     object-position: center;
     border-radius: 0;
@@ -531,26 +539,38 @@
 @section('content')
 <div class="festive-index-wrapper">
 
-    <!-- 1. Full-Width Edge-to-Edge Hero Banner Carousel (Banner 1, 2, 3 only) -->
+    <!-- 1. Full-Width Edge-to-Edge Hero Banner Carousel (Banner 1 to 5) -->
     @php
         $bannerFiles = [
             [
                 'file' => 'Banner 1',
-                'title' => 'Festive Kurti Collection 2026',
-                'subtitle' => 'Handcrafted pure cotton & designer silhouettes',
-                'link' => route('pages.kurtis'),
-            ],
-            [
-                'file' => 'Banner 2',
-                'title' => 'Celebration Festive Wear - Exclusive Offers',
-                'subtitle' => 'Explore luxury ethnic wear crafted for celebrations',
+                'title' => 'Yellow Friday Sale - Six Weeks of Exciting Offers',
+                'subtitle' => 'Extra 10% Off already live on our website (27 Nov 2026 - 01 Jan 2027)',
                 'link' => route('shop'),
             ],
             [
+                'file' => 'Banner 2',
+                'title' => 'Yellow Friday Sale - Buy 2 or More Kurtis & Get a Short Kurti @ ₹500',
+                'subtitle' => 'Special Yellow Friday offer on handcrafted kurtis',
+                'link' => route('pages.kurtis'),
+            ],
+            [
                 'file' => 'Banner 3',
-                'title' => 'Luxury Festive Maxis & Modern Kurtis',
-                'subtitle' => 'Elegance in every fold - shop trending styles',
-                'link' => route('pages.maxi'),
+                'title' => 'Surprise Gifts With Every Purchase',
+                'subtitle' => 'Shop now & get a surprise gift with every ZYRA order',
+                'link' => route('shop'),
+            ],
+            [
+                'file' => 'Banner 4',
+                'title' => 'Yellow Friday Sale - Shop ₹3,000+ Get ₹300 Off & ₹5,000+ Get ₹500 Off',
+                'subtitle' => 'Unlock ₹300 and ₹500 off coupons on your next purchase',
+                'link' => route('shop'),
+            ],
+            [
+                'file' => 'Banner 5',
+                'title' => 'First Website Order? Get ₹100 Off',
+                'subtitle' => 'Special welcome offer on your first order with code FIRSTORDER',
+                'link' => route('shop'),
             ],
         ];
     @endphp
@@ -572,17 +592,24 @@
                 </div>
             @endif
 
-            <!-- Carousel Slides (Responsive Banner Display) -->
+            <!-- Carousel Slides (Responsive WebP + PNG Fallback) -->
             <div class="carousel-inner">
                 @foreach($bannerFiles as $idx => $b)
+                    @php
+                        $mobVer = @filemtime(public_path('images/banners/' . $b['file'] . '-mobile.webp')) ?: 1;
+                        $deskVer = @filemtime(public_path('images/banners/' . $b['file'] . '.webp')) ?: 1;
+                        $pngVer = @filemtime(public_path('images/banners/' . $b['file'] . '.png')) ?: 1;
+                    @endphp
                     <div class="carousel-item {{ $idx === 0 ? 'active' : '' }} festive-carousel-slide">
                         <a href="{{ $b['link'] }}" class="d-block text-decoration-none" title="{{ $b['title'] }}">
                             <picture>
-                                <source media="(max-width: 768px)" srcset="{{ asset('images/banners/' . $b['file'] . '-mobile.webp') }}?v={{ time() }}">
-                                <source srcset="{{ asset('images/banners/' . $b['file'] . '.webp') }}?v={{ time() }}">
-                                <img src="{{ asset('images/banners/' . $b['file'] . '.png') }}?v={{ time() }}" 
+                                <source media="(max-width: 768px)" type="image/webp" srcset="{{ asset('images/banners/' . $b['file'] . '-mobile.webp') }}?v={{ $mobVer }}">
+                                <source type="image/webp" srcset="{{ asset('images/banners/' . $b['file'] . '.webp') }}?v={{ $deskVer }}">
+                                <img src="{{ asset('images/banners/' . $b['file'] . '.png') }}?v={{ $pngVer }}" 
                                      alt="{{ $b['title'] }} - {{ $b['subtitle'] }}" 
                                      class="festive-hero-img w-100" 
+                                     width="1600"
+                                     height="582"
                                      loading="{{ $idx === 0 ? 'eager' : 'lazy' }}" 
                                      @if($idx === 0) fetchpriority="high" decoding="sync" @else decoding="async" @endif>
                             </picture>
