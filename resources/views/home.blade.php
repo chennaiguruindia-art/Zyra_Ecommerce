@@ -15,8 +15,8 @@
     $heroMobileVer = @filemtime(public_path('images/banners/Banner 1-mobile.webp')) ?: 1;
     $heroDesktopVer = @filemtime(public_path('images/banners/Banner 1.webp')) ?: 1;
 @endphp
-<link rel="preload" as="image" href="{{ asset('images/banners/Banner 1-mobile.webp') }}?v={{ $heroMobileVer }}" type="image/webp" media="(max-width: 768px)" fetchpriority="high">
-<link rel="preload" as="image" href="{{ asset('images/banners/Banner 1.webp') }}?v={{ $heroDesktopVer }}" type="image/webp" media="(min-width: 769px)" fetchpriority="high">
+<link rel="preload" as="image" href="{{ asset('images/banners/' . rawurlencode('Banner 1-mobile.webp')) }}?v={{ $heroMobileVer }}" type="image/webp" media="(max-width: 768px)" fetchpriority="high">
+<link rel="preload" as="image" href="{{ asset('images/banners/' . rawurlencode('Banner 1.webp')) }}?v={{ $heroDesktopVer }}" type="image/webp" media="(min-width: 769px)" fetchpriority="high">
 
 <style>
 /* ==========================================================================
@@ -60,7 +60,7 @@
     width: 100%;
     border-radius: 0;
     overflow: hidden;
-    background-color: transparent;
+    background-color: #FFF8E7;
     aspect-ratio: 2080 / 756;
     box-shadow: none;
 }
@@ -596,22 +596,26 @@
             <div class="carousel-inner">
                 @foreach($bannerFiles as $idx => $b)
                     @php
-                        $mobVer = @filemtime(public_path('images/banners/' . $b['file'] . '-mobile.webp')) ?: 1;
-                        $deskVer = @filemtime(public_path('images/banners/' . $b['file'] . '.webp')) ?: 1;
-                        $pngVer = @filemtime(public_path('images/banners/' . $b['file'] . '.png')) ?: 1;
+                        $mobFile = $b['file'] . '-mobile.webp';
+                        $deskFile = $b['file'] . '.webp';
+                        $pngFile = $b['file'] . '.png';
+                        $mobVer = @filemtime(public_path('images/banners/' . $mobFile)) ?: 1;
+                        $deskVer = @filemtime(public_path('images/banners/' . $deskFile)) ?: 1;
+                        $pngVer = @filemtime(public_path('images/banners/' . $pngFile)) ?: 1;
                     @endphp
                     <div class="carousel-item {{ $idx === 0 ? 'active' : '' }} festive-carousel-slide">
                         <a href="{{ $b['link'] }}" class="d-block text-decoration-none" title="{{ $b['title'] }}">
                             <picture>
-                                <source media="(max-width: 768px)" type="image/webp" srcset="{{ asset('images/banners/' . $b['file'] . '-mobile.webp') }}?v={{ $mobVer }}">
-                                <source type="image/webp" srcset="{{ asset('images/banners/' . $b['file'] . '.webp') }}?v={{ $deskVer }}">
-                                <img src="{{ asset('images/banners/' . $b['file'] . '.png') }}?v={{ $pngVer }}" 
+                                <source media="(max-width: 768px)" type="image/webp" srcset="{{ asset('images/banners/' . rawurlencode($mobFile)) }}?v={{ $mobVer }}">
+                                <source type="image/webp" srcset="{{ asset('images/banners/' . rawurlencode($deskFile)) }}?v={{ $deskVer }}">
+                                <img src="{{ asset('images/banners/' . rawurlencode($pngFile)) }}?v={{ $pngVer }}" 
                                      alt="{{ $b['title'] }} - {{ $b['subtitle'] }}" 
                                      class="festive-hero-img w-100" 
                                      width="1600"
                                      height="582"
-                                     loading="{{ $idx === 0 ? 'eager' : 'lazy' }}" 
-                                     @if($idx === 0) fetchpriority="high" decoding="sync" @else decoding="async" @endif>
+                                     loading="eager" 
+                                     decoding="sync"
+                                     fetchpriority="{{ $idx === 0 ? 'high' : 'low' }}">
                             </picture>
                         </a>
                     </div>
@@ -893,16 +897,38 @@ document.addEventListener('DOMContentLoaded', function () {
         keyboard: true
     });
 
-    // Continuous auto-sliding timer (moves in the opposite direction)
+    // Pre-decode all carousel banner images in background after initial paint
+    const slideImgs = Array.from(carouselEl.querySelectorAll('.carousel-item img'));
+    window.addEventListener('load', function () {
+        slideImgs.forEach(function (img) {
+            if (img.complete && typeof img.decode === 'function') {
+                img.decode().catch(function () {});
+            } else {
+                img.addEventListener('load', function () {
+                    if (typeof img.decode === 'function') {
+                        img.decode().catch(function () {});
+                    }
+                }, { once: true });
+            }
+        });
+    }, { once: true });
+
+    // Continuous auto-sliding timer (waits if next slide image is still downloading)
     let autoSlideTimer = null;
     const slideIntervalMs = 3500;
 
     function startAutoSlide() {
         stopAutoSlide();
         autoSlideTimer = setInterval(function () {
-            if (!document.hidden) {
-                carousel.next(); // Slides to next (opposite direction)
+            if (document.hidden) return;
+            const items = Array.from(carouselEl.querySelectorAll('.carousel-item'));
+            const activeIdx = items.findIndex(function (el) { return el.classList.contains('active'); });
+            const nextIdx = (activeIdx + 1) % items.length;
+            const nextImg = items[nextIdx] ? items[nextIdx].querySelector('img') : null;
+            if (nextImg && !nextImg.complete) {
+                return; // Skip this tick until next banner finishes downloading
             }
+            carousel.next();
         }, slideIntervalMs);
     }
 
