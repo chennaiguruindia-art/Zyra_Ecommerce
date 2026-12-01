@@ -15,7 +15,7 @@
         ],
         [
             'question' => "What is ZYRA's Return and Exchange policy?",
-            'answer' => "We do not offer cash refunds. If you ordered the wrong size or the wrong item, we will exchange it for eligible domestic orders raised within 24-48 hours of delivery, provided the product is unused, unwashed, unworn and in original condition with tags, packing and accessories intact. Exchanges are settled by adjusting the value of what you send back against what you receive: you pay the difference on a higher-priced item, and any difference on a lower-priced item is not refunded. Purchases made during a sale, a promotion, or with a discount or coupon code are not eligible for exchange, return or refund."
+            'answer' => "We do not offer cash refunds of any kind. Normal Purchases (without festive sales, offers, or coupons): both Return and Exchange are applicable for size/fit issues, color mismatch, dress tears/defects, or wrong items, provided you raise the request within 24-48 hours of delivery with a mandatory continuous, unedited open-box (unboxing) video and original tags/packing intact. Festive & Offer Purchases (sale, promotional offers, or coupon orders): strictly No Return — Exchange is applicable ONLY if the dress arrives torn/damaged or you receive the wrong dress, with a mandatory continuous open-box proof video from parcel opening."
         ],
         [
             'question' => 'Is Cash on Delivery (COD) available?',
@@ -85,10 +85,47 @@
                                 <p class="mb-0"><strong>We do not offer cash refunds of any kind.</strong> If you ordered the wrong size or the wrong item, we will exchange it for you — but the money does not come back, by cash, card, UPI or bank transfer.</p>
                             </div>
 
+                            <!-- Policy Breakdown: Festive/Offer vs Normal Purchase -->
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-6">
+                                    <div class="h-100 p-3 rounded-3 border" style="background-color: #FFFDF7; border-color: #F3D9B1 !important;">
+                                        <span class="badge bg-danger text-white mb-2">Festive / Offer Purchases</span>
+                                        <p class="fw-bold text-dark mb-2">No Return — Exchange Only (Strict Conditions)</p>
+                                        <ul class="mb-0 ps-3">
+                                            <li class="mb-1">For items purchased during a <strong>Festive Sale, Special Offer, or with a Coupon / Discount</strong>, <strong>no return or refund</strong> is applicable.</li>
+                                            <li class="mb-1"><strong>Only Exchange</strong> is applicable, strictly if the dress arrives <strong>torn / damaged</strong> or you received the <strong>wrong dress</strong>.</li>
+                                            <li>A <strong>continuous open-box (unboxing) proof video</strong> from start to finish is mandatory.</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="h-100 p-3 rounded-3 border" style="background-color: #F8FBF9; border-color: #C7E3D1 !important;">
+                                        <span class="badge bg-success text-white mb-2">Normal Purchases (Without Offer)</span>
+                                        <p class="fw-bold text-dark mb-2">Return &amp; Exchange Applicable</p>
+                                        <ul class="mb-0 ps-3">
+                                            <li class="mb-1">For regular orders placed <strong>without festive sales, offers, or coupons</strong>, both <strong>Return and Exchange</strong> are applicable.</li>
+                                            <li class="mb-1">Covered for <strong>Size / Fit issues</strong>, <strong>Color mismatch / issues</strong>, <strong>Dress tears / defects</strong>, or <strong>Wrong item received</strong>.</li>
+                                            <li><strong>Mandatory Condition:</strong> A clear, unedited <strong>open-box (unboxing) proof video</strong> is required.</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Mandatory Open-Box Video Rule -->
+                            <div class="alert alert-light border-start border-danger border-3 rounded-3 mb-3">
+                                <p class="fw-bold text-dark mb-1"><i class="bi bi-camera-video-fill text-danger me-1"></i> Mandatory Open-Box (Unboxing) Video Proof</p>
+                                <p class="mb-1">An <strong>unboxing video from opening the sealed parcel</strong> is compulsory for every Return or Exchange request (both Normal and Festive/Offer purchases):</p>
+                                <ul class="mb-0 ps-3">
+                                    <li>Start recording <strong>before opening</strong> the sealed package, clearly showing the outer parcel, intact seal, and shipping label / Order ID.</li>
+                                    <li>Record the opening and full inspection of the garment (<strong>size tag, fit/color issue, wrong dress, or any tear/damage</strong>) in <strong>one continuous, unedited video</strong> without cuts or pauses.</li>
+                                    <li>Requests without a complete parcel-opening proof video <strong>cannot be approved</strong>.</li>
+                                </ul>
+                            </div>
+
                             <p class="fw-bold text-dark">What You Can Ask For</p>
                             <ul class="mb-0">
-                                <li><strong>A size exchange</strong> — the wrong size for the right one, on eligible domestic orders.</li>
-                                <li><strong>An item exchange</strong> — a different product, of equal or higher value.</li>
+                                <li><strong>Normal Purchase (Without Offer):</strong> Return or Exchange for <strong>size/fit issues</strong>, <strong>color issues</strong>, <strong>dress tears/defects</strong>, or <strong>wrong dress received</strong> (with mandatory open-box video).</li>
+                                <li><strong>Festive / Offer Purchase:</strong> <strong>Exchange only</strong> — strictly if the dress is <strong>torn/damaged</strong> or you received the <strong>wrong dress</strong> (with mandatory open-box video).</li>
                             </ul>
 
                             <p class="fw-bold text-dark mt-3">How the Price Difference Works</p>
@@ -99,25 +136,27 @@
                             </ul>
                             <p class="mb-0">For example, suppose you buy a product for <strong>₹10</strong> and realise afterwards that it is the wrong choice. You may still exchange it. A <strong>₹10</strong> replacement settles the exchange at exactly nothing more to pay. A <strong>₹15</strong> replacement means paying <strong>₹5</strong> more. A <strong>₹8</strong> replacement leaves <strong>₹2 with us — and that ₹2 is not refunded</strong>.</p>
 
-                            <p class="fw-bold text-dark mt-3">Exchange Eligibility</p>
+                            <p class="fw-bold text-dark mt-3">Return &amp; Exchange Eligibility</p>
                             <ul class="mb-0">
-                                <li>The exchange request must be raised within <strong>24–48 hours of delivery</strong>.</li>
-                                <li>The product must be unused, unwashed, unworn, and free from stains, perfume, makeup or damage.</li>
+                                <li>The request must be raised within <strong>24–48 hours of delivery</strong>.</li>
+                                <li>A <strong>continuous, unedited open-box (unboxing) video</strong> must be shared as proof.</li>
+                                <li>The product must be unused, unwashed, unworn, and free from stains, perfume, makeup or post-delivery damage.</li>
                                 <li>Returned in original condition with tags, packing &amp; accessories (if any) intact.</li>
-                                <li>Products purchased during a <strong>SALE</strong>, a promotional campaign, or using a discount or coupon code are <strong>not eligible</strong> for exchange, return or refund.</li>
+                                <li><strong>Festive / Offer / Coupon orders:</strong> No return allowed; only exchange is allowed in case of a <strong>torn/damaged dress or wrong item</strong> backed by open-box proof video.</li>
                             </ul>
 
-                            <p class="fw-bold text-dark mt-3">How to Start an Exchange</p>
-                            <p>Email <strong><a href="mailto:order@shopwithzyra.in" class="text-decoration-underline">order@shopwithzyra.in</a></strong> or call <strong><a href="tel:+919884875555" class="text-decoration-underline">+91 98841 25555</a></strong> with your Order ID, within the window above. We will confirm whether the item qualifies and send you the <strong>return address and packing instructions</strong> at that point. Items sent back without first requesting an exchange will not be accepted, and you are responsible for getting the parcel to us safely.</p>
+                            <p class="fw-bold text-dark mt-3">How to Start a Return or Exchange</p>
+                            <p>Email <strong><a href="mailto:order@shopwithzyra.in" class="text-decoration-underline">order@shopwithzyra.in</a></strong> or call <strong><a href="tel:+919884875555" class="text-decoration-underline">+91 98841 25555</a></strong> with your <strong>Order ID</strong> and <strong>open-box proof video</strong>, within the 24–48 hour window above. We will verify your video and confirm eligibility, then share the <strong>return address and packing instructions</strong>. Items sent back without prior approval will not be accepted, and you are responsible for getting the parcel to us safely.</p>
 
-                            <p class="fw-bold text-dark mt-3">Damages and Wrong Items Received</p>
-                            <p class="mb-0">Please inspect your order as soon as it arrives. If an item reaches you defective, damaged, or simply not what you ordered, contact us immediately and we will put it right. That case is <strong>not</strong> treated as an exchange, and there is no cost to you.</p>
+                            <p class="fw-bold text-dark mt-3">Damages, Dress Tears, and Wrong Items Received</p>
+                            <p class="mb-0">Please record an unboxing video as you open your parcel. If an item reaches you <strong>torn, defective, damaged, wrong color/size, or simply not what you ordered</strong>, share the open-box video immediately and we will put it right. For verified torn or wrong-item deliveries (including festive/offer orders), we will arrange an exchange at no extra cost to you.</p>
 
-                            <p class="fw-bold text-dark mt-3">What Cannot Be Exchanged</p>
+                            <p class="fw-bold text-dark mt-3">What Cannot Be Returned or Exchanged</p>
                             <ul class="mb-0">
-                                <li>Sale items, and anything bought with a discount or coupon code.</li>
+                                <li>Requests submitted <strong>without a continuous, unedited open-box (unboxing) proof video</strong>.</li>
+                                <li><strong>Festive / Offer / Sale / Coupon items</strong> for size preference or change-of-mind (only torn/damaged or wrong dress with unboxing video is eligible for exchange).</li>
                                 <li>Items that have been worn, washed, altered or damaged after delivery.</li>
-                                <li>Items raised for exchange after the 24–48 hour window has closed.</li>
+                                <li>Items raised for return or exchange after the <strong>24–48 hour</strong> delivery window has closed.</li>
                             </ul>
 
                         </div>
@@ -201,5 +240,27 @@
     </div>
 
 </div>
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    function openFaqHashSection() {
+        const hash = window.location.hash;
+        if (!hash) return;
+        const targetItem = document.querySelector(hash);
+        if (!targetItem) return;
+        const collapseEl = targetItem.querySelector('.accordion-collapse');
+        if (collapseEl && window.bootstrap && bootstrap.Collapse) {
+            bootstrap.Collapse.getOrCreateInstance(collapseEl, { toggle: false }).show();
+            setTimeout(function () {
+                targetItem.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 180);
+        }
+    }
+    openFaqHashSection();
+    window.addEventListener('hashchange', openFaqHashSection);
+});
+</script>
+@endpush
 
 @endsection

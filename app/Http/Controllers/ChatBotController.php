@@ -48,12 +48,12 @@ class ChatBotController extends Controller
         }
 
         // 5) Returns / refunds / exchange.
-        if ($this->matches($text, ['return', 'refund', 'exchange', 'replace.*(item|product|size)', 'money back', 'damage|defective|torn|stain', 'wrong.*(item|product|colour|color)', 'received.*wrong'])) {
+        if ($this->matches($text, ['return', 'refund', 'exchange', 'replace.*(item|product|size)', 'money back', 'damage|defective|torn|stain', 'wrong.*(item|product|colour|color)', 'received.*wrong', 'unbox', 'open box'])) {
             return $this->json(
-                'We offer <b>easy 7-day returns &amp; exchanges</b> — unworn, with tags, in original condition.<br>' .
-                '• Refunds reach your source account within <b>5–7 business days</b> after pickup<br>' .
-                '• Size exchange? Same 7-day window, free guidance<br><br>' .
-                'Start from your <a href="/my-orders">My Orders</a> page or <a href="/contact">contact us here</a> with your order number.'
+                '<b>Return &amp; Exchange Policy (No Cash Refunds):</b><br>' .
+                '• <b>Normal Purchases (No Offer):</b> Return &amp; exchange applicable within <b>24–48 hrs</b> for <b>size/fit, color mismatch, or dress tears</b> — <b>continuous open-box unboxing video is mandatory</b>.<br>' .
+                '• <b>Festive / Offer / Coupon Orders:</b> <b>No return</b>; exchange <b>only if the dress is torn or wrong</b>, with a mandatory <b>open-box proof video</b>.<br><br>' .
+                '<a href="/faq#returns">Read full Return &amp; Exchange Policy →</a> • <a href="/contact">Contact Support</a>'
             );
         }
 
@@ -61,7 +61,7 @@ class ChatBotController extends Controller
         if ($this->matches($text, ['cancel.*order', 'stop.*order', 'don\'t want.*order', 'cancel my'])) {
             return $this->json(
                 'You can cancel while the order is still <b>Pending / Processing</b> — just <a href="/contact">contact us here</a> with your order number.<br><br>' .
-                'Once shipped it can\'t be cancelled, but the 7-day return still applies.'
+                'Once shipped it can\'t be cancelled. Check our <a href="/faq#returns">Return &amp; Exchange Policy →</a> for delivery issues.'
             );
         }
 
@@ -140,7 +140,7 @@ class ChatBotController extends Controller
 
         // 19) Size guide (generic — product-specific sizes are answered with product data above).
         if ($this->matches($text, ['size', '\bfit\b', 'measurement', 'size chart', 'size guide', 'which size'])) {
-            return $this->json('Our fits run <b>true to size</b> — check the size table on any product page. Between sizes? Take the larger one.<br><br>Wrong size? Easy exchange within 7 days — <a href="/contact">contact us</a>.');
+            return $this->json('Our fits run <b>true to size</b> — check the size table on any product page. Between sizes? Take the larger one.<br><br>Size/fit exchange on normal (non-offer) orders requires an open-box unboxing video within 24–48 hrs — see <a href="/faq#returns">Return &amp; Exchange Policy</a>.');
         }
 
         // 20) Store info.
