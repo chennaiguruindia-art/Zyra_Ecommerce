@@ -111,7 +111,7 @@ class SupportController extends Controller
                 [
                     'id' => 'modification',
                     'question' => 'Can I modify my order after placing it?',
-                    'answer' => 'Yes, within 2 hours of placing your order by calling +91 98841 25555 or emailing order@shopwithzyra.in.',
+                    'answer' => 'Yes, within 2 hours of placing your order by calling +91 98848 75555 or emailing order@shopwithzyra.in.',
                 ],
             ],
         ]);
@@ -151,7 +151,7 @@ class SupportController extends Controller
                 'garment_condition' => 'Unused, unwashed, unworn, with original tags, packaging, and accessories intact.',
             ],
             'support_email' => 'order@shopwithzyra.in',
-            'support_phone' => '+91 98841 25555',
+            'support_phone' => '+91 98848 75555',
             'url' => url('/faq#returns'),
         ];
     }
