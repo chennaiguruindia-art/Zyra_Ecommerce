@@ -47,18 +47,34 @@ class PricingService
      */
     public function breakdown(?string $couponCode = null, ?int $userId = null, ?string $email = null, ?string $phone = null): array
     {
-        $cartItems = array_values(session()->get('cart', []));
+        return $this->breakdownItems(
+            array_values(session()->get('cart', [])),
+            $couponCode,
+            $userId,
+            $email,
+            $phone
+        );
+    }
 
+    /**
+     * Build a pricing breakdown for an explicit list of cart items + coupon.
+     * Shared across Web and Mobile API so deals & coupons stay 100% consistent.
+     *
+     * @return array{subtotal:float,discount:float,gst:float,total:float,coupon_code:?string,coupon:?Coupon,receipt:string,line_items:array,friday_deal:array}
+     */
+    public function breakdownItems(array $cartItems, ?string $couponCode = null, ?int $userId = null, ?string $email = null, ?string $phone = null): array
+    {
         $rawItems = [];
         $totalNonShortKurtiCount = 0;
         $totalShortKurtiCount = 0;
 
         foreach ($cartItems as $item) {
-            $product = Product::query()->with('subcategory')->find($item['id'] ?? 0);
+            $productId = (int) ($item['product_id'] ?? $item['id'] ?? 0);
+            $product = Product::query()->with(['subcategory', 'sizes', 'colors', 'images'])->find($productId);
             if (!$product) {
                 continue;
             }
-            $qty = (int) ($item['quantity'] ?? 1);
+            $qty = max(1, (int) ($item['quantity'] ?? 1));
             $withDupatta = filter_var($item['dupatta'] ?? true, FILTER_VALIDATE_BOOLEAN);
             $price = $withDupatta ? (float) $product->price : $product->withoutDupattaPrice();
 
@@ -84,8 +100,8 @@ class PricingService
             abort(422, 'Your cart is empty or products are no longer available.');
         }
 
-        // Friday Deal Check:
-        // Friday + at least 2 non-short-kurti products in cart
+        // Special Deal Check:
+        // Active across all days + at least 2 non-short-kurti products in cart
         $fridayActive = $this->isFridayDealActive();
         $fridayDealEligible = $fridayActive && ($totalNonShortKurtiCount >= 2);
         $fridayDiscountTotal = 0.0;
@@ -171,6 +187,57 @@ class PricingService
             'receipt' => Order::generateOrderNumber(),
             'line_items' => $lineItems,
         ];
+    }
+
+    /**
+     * Return a human-readable reason why a coupon cannot be applied.
+     */
+    public function couponInvalidMessage(Coupon $coupon, float $subtotal = 0.0, ?int $userId = null, ?string $email = null, ?string $phone = null): string
+    {
+        if (!$coupon->status) {
+            return 'This coupon is currently inactive.';
+        }
+
+        if ($coupon->start_date && Carbon::now()->lt($coupon->start_date)) {
+            return 'This coupon is not active yet. Check back on ' . $coupon->start_date->format('d M Y') . '.';
+        }
+
+        if ($coupon->expiry_date && Carbon::now()->gt($coupon->expiry_date->endOfDay())) {
+            return 'This coupon has expired.';
+        }
+
+        if ($subtotal < (float) $coupon->min_order_amount) {
+            $min = number_format((float) $coupon->min_order_amount);
+            return "Minimum order amount of ₹{$min} is required for \"{$coupon->code}\".";
+        }
+
+        if (strtoupper($coupon->code) === 'FIRSTORDER') {
+            $hasOrder = Order::query()
+                ->where(function ($q) use ($userId, $email, $phone) {
+                    if ($userId) $q->orWhere('user_id', $userId);
+                    if ($email && trim($email) !== '') $q->orWhereRaw('LOWER(customer_email) = ?', [strtolower(trim($email))]);
+                    if ($phone) {
+                        $digits = preg_replace('/\D/', '', $phone);
+                        if ($digits !== '') $q->orWhere('customer_phone', 'LIKE', '%' . substr($digits, -10));
+                    }
+                })
+                ->exists();
+
+            if ($hasOrder) {
+                return 'FIRSTORDER is valid only for your very first order.';
+            }
+        }
+
+        if ($coupon->hasBeenUsedBy($userId, $email, $phone)) {
+            return 'You have already used "' . $coupon->code . '". Each coupon code can be used only once per customer.';
+        }
+
+        if (!$coupon->meetsBeforePurchaseRequirement($userId)) {
+            $required = number_format((float) $coupon->before_purchase_amount);
+            return '"' . $coupon->code . '" is for returning customers: your last delivered order must be ₹' . $required . ' or more.';
+        }
+
+        return 'This coupon is not applicable to your order.';
     }
 }
 

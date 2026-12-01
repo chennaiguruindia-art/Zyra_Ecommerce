@@ -10,6 +10,7 @@ use App\Services\PricingService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 
 class CartController extends Controller
 {
@@ -21,7 +22,7 @@ class CartController extends Controller
         $cartRecord = $this->resolveCartRecord($request);
         $items = $this->resolveItemsWithLiveProducts($cartRecord->items ?? []);
 
-        $couponCode = $request->input('coupon_code') ?: ($cartRecord->coupon_code ?? null);
+        $couponCode = $request->input('coupon_code') ?: $this->getCartCoupon($cartRecord);
         $pricing = $this->calculateTotals($items, $couponCode, Auth::id());
 
         return response()->json([
@@ -31,6 +32,8 @@ class CartController extends Controller
             'subtotal' => $pricing['subtotal'],
             'discount' => $pricing['discount'],
             'coupon_code' => $pricing['coupon_code'],
+            'friday_deal' => $pricing['friday_deal'],
+            'coupon_at_checkout_only' => true,
             'shipping' => $pricing['shipping'],
             'total' => $pricing['total'],
         ]);
@@ -113,12 +116,16 @@ class CartController extends Controller
         $cartRecord->save();
 
         $resolved = $this->resolveItemsWithLiveProducts($items);
-        $pricing = $this->calculateTotals($resolved, null, Auth::id());
+        $pricing = $this->calculateTotals($resolved, $this->getCartCoupon($cartRecord), Auth::id());
 
         return response()->json([
             'success' => true,
             'message' => 'Item added to cart.',
             'items' => array_values($resolved),
+            'subtotal' => $pricing['subtotal'],
+            'discount' => $pricing['discount'],
+            'coupon_code' => $pricing['coupon_code'],
+            'friday_deal' => $pricing['friday_deal'],
             'total' => $pricing['total'],
         ]);
     }
@@ -165,12 +172,16 @@ class CartController extends Controller
         $cartRecord->save();
 
         $resolved = $this->resolveItemsWithLiveProducts($items);
-        $pricing = $this->calculateTotals($resolved, null, Auth::id());
+        $pricing = $this->calculateTotals($resolved, $this->getCartCoupon($cartRecord), Auth::id());
 
         return response()->json([
             'success' => true,
             'message' => 'Cart updated.',
             'items' => array_values($resolved),
+            'subtotal' => $pricing['subtotal'],
+            'discount' => $pricing['discount'],
+            'coupon_code' => $pricing['coupon_code'],
+            'friday_deal' => $pricing['friday_deal'],
             'total' => $pricing['total'],
         ]);
     }
@@ -193,12 +204,16 @@ class CartController extends Controller
         }
 
         $resolved = $this->resolveItemsWithLiveProducts($items);
-        $pricing = $this->calculateTotals($resolved, null, Auth::id());
+        $pricing = $this->calculateTotals($resolved, $this->getCartCoupon($cartRecord), Auth::id());
 
         return response()->json([
             'success' => true,
             'message' => 'Item removed from cart.',
             'items' => array_values($resolved),
+            'subtotal' => $pricing['subtotal'],
+            'discount' => $pricing['discount'],
+            'coupon_code' => $pricing['coupon_code'],
+            'friday_deal' => $pricing['friday_deal'],
             'total' => $pricing['total'],
         ]);
     }
@@ -258,32 +273,35 @@ class CartController extends Controller
         $cartRecord->last_activity_at = now();
         $cartRecord->save();
 
-        $pricing = $this->calculateTotals($syncedItems, null, Auth::id());
+        $resolved = $this->resolveItemsWithLiveProducts($syncedItems);
+        $pricing = $this->calculateTotals($resolved, $this->getCartCoupon($cartRecord), Auth::id());
 
         return response()->json([
             'success' => true,
             'message' => 'Cart synchronized.',
-            'items' => array_values($syncedItems),
+            'items' => array_values($resolved),
+            'subtotal' => $pricing['subtotal'],
+            'discount' => $pricing['discount'],
+            'coupon_code' => $pricing['coupon_code'],
+            'friday_deal' => $pricing['friday_deal'],
             'total' => $pricing['total'],
         ]);
     }
 
     /**
-     * Apply coupon code for mobile cart.
+     * Apply coupon code for mobile cart / checkout and persist on cart.
      */
     public function applyCoupon(Request $request): JsonResponse
     {
         $code = strtoupper(trim((string) $request->input('code')));
         if ($code === '') {
-            return response()->json(['success' => false, 'message' => 'Please enter coupon code.'], 422);
+            return response()->json(['success' => false, 'message' => 'Please enter a coupon code.'], 422);
         }
 
         $cartRecord = $this->resolveCartRecord($request);
         $items = $this->resolveItemsWithLiveProducts($cartRecord->items ?? []);
-
-        $subtotal = 0.0;
-        foreach ($items as $item) {
-            $subtotal += ((float) $item['price']) * ((int) $item['quantity']);
+        if (empty($items)) {
+            return response()->json(['success' => false, 'message' => 'Your bag is empty.'], 422);
         }
 
         $coupon = Coupon::query()->where('code', $code)->first();
@@ -291,25 +309,56 @@ class CartController extends Controller
             return response()->json(['success' => false, 'message' => 'Invalid coupon code.'], 422);
         }
 
-        $userId = Auth::id();
-        if (!$coupon->isValidFor($subtotal, $userId)) {
-            return response()->json(['success' => false, 'message' => 'This coupon is not valid for your cart.'], 422);
+        $pricingService = app(PricingService::class);
+        $user = Auth::user();
+        $base = $pricingService->breakdownItems(array_values($items), null, $user?->id, $user?->email, $user?->phone_number);
+
+        if (!$coupon->isValidFor($base['subtotal'], $user?->id, $user?->email, $user?->phone_number)) {
+            return response()->json([
+                'success' => false,
+                'message' => $pricingService->couponInvalidMessage($coupon, $base['subtotal'], $user?->id, $user?->email, $user?->phone_number),
+            ], 422);
         }
 
-        $discount = $coupon->calculateDiscount($subtotal);
-        $finalTotal = max(0, $subtotal - $discount);
+        $pricing = $pricingService->breakdownItems(array_values($items), $code, $user?->id, $user?->email, $user?->phone_number);
+        $this->setCartCoupon($cartRecord, $coupon->code);
 
         return response()->json([
             'success' => true,
-            'message' => "Coupon '{$code}' applied successfully!",
+            'message' => "Coupon \"{$coupon->code}\" applied successfully!",
             'coupon' => [
                 'code' => $coupon->code,
-                'discount' => round($discount, 2),
+                'discount' => (float) $pricing['discount'],
                 'discount_type' => $coupon->discount_type,
+                'type' => $coupon->discount_type,
+                'label' => $coupon->label,
             ],
-            'subtotal' => round($subtotal, 2),
-            'discount' => round($discount, 2),
-            'total' => round($finalTotal, 2),
+            'subtotal' => $pricing['subtotal'],
+            'discount' => $pricing['discount'],
+            'friday_deal' => $pricing['friday_deal'],
+            'total' => $pricing['total'],
+        ]);
+    }
+
+    /**
+     * Remove persisted coupon from cart.
+     */
+    public function removeCoupon(Request $request): JsonResponse
+    {
+        $cartRecord = $this->resolveCartRecord($request);
+        $this->setCartCoupon($cartRecord, null);
+
+        $items = $this->resolveItemsWithLiveProducts($cartRecord->items ?? []);
+        $pricing = $this->calculateTotals($items, null, Auth::id());
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Coupon removed.',
+            'subtotal' => $pricing['subtotal'],
+            'discount' => $pricing['discount'],
+            'coupon_code' => null,
+            'friday_deal' => $pricing['friday_deal'],
+            'total' => $pricing['total'],
         ]);
     }
 
@@ -387,31 +436,55 @@ class CartController extends Controller
 
     protected function calculateTotals(array $items, ?string $couponCode, ?int $userId): array
     {
-        $subtotal = 0.0;
-        foreach ($items as $item) {
-            $subtotal += ((float) $item['price']) * ((int) $item['quantity']);
+        if (empty($items)) {
+            return [
+                'subtotal' => 0.0,
+                'discount' => 0.0,
+                'coupon_code' => null,
+                'friday_deal' => [
+                    'is_active_day' => true,
+                    'is_eligible' => false,
+                    'non_short_kurti_count' => 0,
+                    'short_kurti_count' => 0,
+                    'discount_amount' => 0.0,
+                    'unlocked' => false,
+                ],
+                'shipping' => 0.0,
+                'total' => 0.0,
+            ];
         }
 
-        $discount = 0.0;
-        $appliedCoupon = null;
-
-        if ($couponCode) {
-            $coupon = Coupon::query()->where('code', strtoupper($couponCode))->first();
-            if ($coupon && $coupon->isValidFor($subtotal, $userId)) {
-                $discount = $coupon->calculateDiscount($subtotal);
-                $appliedCoupon = $coupon->code;
-            }
-        }
-
-        $shipping = 0.0; // Free delivery
-        $total = max(0, $subtotal - $discount + $shipping);
+        $user = Auth::user();
+        $breakdown = app(PricingService::class)->breakdownItems(
+            array_values($items),
+            $couponCode,
+            $userId,
+            $user?->email,
+            $user?->phone_number
+        );
 
         return [
-            'subtotal' => round($subtotal, 2),
-            'discount' => round($discount, 2),
-            'coupon_code' => $appliedCoupon,
-            'shipping' => $shipping,
-            'total' => round($total, 2),
+            'subtotal' => $breakdown['subtotal'],
+            'discount' => $breakdown['discount'],
+            'coupon_code' => $breakdown['coupon_code'],
+            'friday_deal' => $breakdown['friday_deal'],
+            'shipping' => 0.0,
+            'total' => $breakdown['total'],
         ];
+    }
+
+    protected function getCartCoupon(Cart $cart): ?string
+    {
+        return Cache::get("api_cart_coupon_{$cart->id}");
+    }
+
+    protected function setCartCoupon(Cart $cart, ?string $code): void
+    {
+        $key = "api_cart_coupon_{$cart->id}";
+        if ($code) {
+            Cache::put($key, strtoupper(trim($code)), now()->addDays(7));
+        } else {
+            Cache::forget($key);
+        }
     }
 }

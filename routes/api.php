@@ -75,6 +75,7 @@ Route::middleware('auth.api.optional')->group(function () {
     Route::post('/cart/remove', [CartController::class, 'remove'])->name('api.cart.remove');
     Route::post('/cart/sync', [CartController::class, 'sync'])->name('api.cart.sync');
     Route::post('/cart/apply-coupon', [CartController::class, 'applyCoupon'])->name('api.cart.apply-coupon');
+    Route::post('/cart/remove-coupon', [CartController::class, 'removeCoupon'])->name('api.cart.remove-coupon');
 
     // Wishlist
     Route::get('/wishlist', [WishlistController::class, 'index'])->name('api.wishlist.index');
@@ -83,6 +84,8 @@ Route::middleware('auth.api.optional')->group(function () {
 
     // Checkout & Payments
     Route::get('/checkout/summary', [CheckoutController::class, 'summary'])->name('api.checkout.summary');
+    Route::post('/checkout/coupon/apply', [CheckoutController::class, 'applyCoupon'])->name('api.checkout.coupon.apply');
+    Route::post('/checkout/coupon/remove', [CheckoutController::class, 'removeCoupon'])->name('api.checkout.coupon.remove');
     Route::post('/checkout/place-order', [CheckoutController::class, 'placeOrder'])
         ->name('api.checkout.place-order')
         ->middleware('throttle:checkout');
@@ -92,8 +95,11 @@ Route::middleware('auth.api.optional')->group(function () {
 });
 
 // ==========================================
-// 6. SUPPORT, CHATBOT & TRACKING (RATE LIMITED)
+// 6. SUPPORT, FAQ, POLICIES, CHATBOT & TRACKING (RATE LIMITED)
 // ==========================================
+Route::get('/faq', [SupportController::class, 'faq'])->name('api.faq');
+Route::get('/policies/returns', [SupportController::class, 'returnPolicy'])->name('api.policies.returns');
+
 Route::middleware('throttle:30,1')->group(function () {
     Route::post('/contact', [SupportController::class, 'contact'])->name('api.contact');
     Route::post('/chatbot', [SupportController::class, 'chatbot'])->name('api.chatbot');

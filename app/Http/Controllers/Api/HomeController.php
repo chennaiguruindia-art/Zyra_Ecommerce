@@ -37,6 +37,8 @@ class HomeController extends Controller
             $promoBanner = Banner::query()->active()->where('position', 'promo')->first();
             $allBanners = Banner::query()->active()->get();
 
+            $liveHeroSlides = $this->liveHeroBanners();
+
             $instagramItems = InstagramItem::query()
                 ->where('status', 1)
                 ->orderBy('sort_order')
@@ -51,14 +53,15 @@ class HomeController extends Controller
 
             return [
                 'success' => true,
-                'hero_banner' => $heroBanner ? [
+                'hero_banner' => $liveHeroSlides[0] ?? ($heroBanner ? [
                     'id' => $heroBanner->id,
                     'title' => $heroBanner->title,
                     'subtitle' => $heroBanner->subtitle,
                     'image' => $heroBanner->image ? \App\Support\ProductImageStorage::url($heroBanner->image) : null,
                     'link' => $heroBanner->link,
                     'button_text' => $heroBanner->button_text,
-                ] : null,
+                ] : null),
+                'hero_banners' => $liveHeroSlides,
                 'promo_banner' => $promoBanner ? [
                     'id' => $promoBanner->id,
                     'title' => $promoBanner->title,
@@ -67,7 +70,7 @@ class HomeController extends Controller
                     'link' => $promoBanner->link,
                     'button_text' => $promoBanner->button_text,
                 ] : null,
-                'banners' => $allBanners->map(fn ($b) => [
+                'banners' => !empty($liveHeroSlides) ? $liveHeroSlides : $allBanners->map(fn ($b) => [
                     'id' => $b->id,
                     'position' => $b->position,
                     'title' => $b->title,
@@ -76,6 +79,20 @@ class HomeController extends Controller
                     'link' => $b->link,
                     'button_text' => $b->button_text,
                 ]),
+                'offers' => [
+                    'short_kurti_deal' => [
+                        'active' => true,
+                        'title' => 'Buy 2 or more items & get 1 Short Kurti @ ₹500',
+                        'price' => 500,
+                        'min_other_items' => 2,
+                    ],
+                    'coupons_at_checkout_only' => true,
+                    'coupons' => [
+                        ['code' => 'FIRSTORDER', 'description' => '₹100 OFF on your very first order'],
+                        ['code' => 'ZYRA300', 'description' => '₹250 OFF on next order after a ₹3,000+ delivered purchase'],
+                        ['code' => 'ZYRA500', 'description' => '₹500 OFF on next order after a ₹5,000+ delivered purchase'],
+                    ],
+                ],
                 'categories' => $categories,
                 'sections' => [
                     'new_arrivals' => $newArrivals,
@@ -87,5 +104,86 @@ class HomeController extends Controller
         });
 
         return response()->json($payload);
+    }
+
+    /**
+     * Build the 5 live website hero banner slides with WebP & mobile variants.
+     */
+    protected function liveHeroBanners(): array
+    {
+        $defs = [
+            [
+                'id' => 1,
+                'file' => 'Banner 1',
+                'title' => 'Yellow Friday Sale - Six Weeks of Exciting Offers',
+                'subtitle' => 'Extra 10% Off already live on our website (27 Nov 2026 - 01 Jan 2027)',
+                'link' => '/shop',
+                'button_text' => 'Shop Now',
+            ],
+            [
+                'id' => 2,
+                'file' => 'Banner 2',
+                'title' => 'Yellow Friday Sale - Buy 2 or More Kurtis & Get a Short Kurti @ ₹500',
+                'subtitle' => 'Special Yellow Friday offer on handcrafted kurtis',
+                'link' => '/kurtis',
+                'button_text' => 'Shop Kurtis',
+            ],
+            [
+                'id' => 3,
+                'file' => 'Banner 3',
+                'title' => 'Surprise Gifts With Every Purchase',
+                'subtitle' => 'Shop now & get a surprise gift with every ZYRA order',
+                'link' => '/shop',
+                'button_text' => 'Shop Now',
+            ],
+            [
+                'id' => 4,
+                'file' => 'Banner 4',
+                'title' => 'Yellow Friday Sale - Shop ₹3,000+ Get ₹300 Off & ₹5,000+ Get ₹500 Off',
+                'subtitle' => 'Unlock ₹300 and ₹500 off coupons on your next purchase',
+                'link' => '/shop',
+                'button_text' => 'Shop Now',
+            ],
+            [
+                'id' => 5,
+                'file' => 'Banner 5',
+                'title' => 'First Website Order? Get ₹100 Off',
+                'subtitle' => 'Special welcome offer on your first order with code FIRSTORDER',
+                'link' => '/shop',
+                'button_text' => 'Shop Now',
+            ],
+        ];
+
+        $slides = [];
+        foreach ($defs as $def) {
+            $deskWebp = $def['file'] . '.webp';
+            $mobWebp = $def['file'] . '-mobile.webp';
+            $png = $def['file'] . '.png';
+
+            $deskPath = public_path('images/banners/' . $deskWebp);
+            $mobPath = public_path('images/banners/' . $mobWebp);
+            $pngPath = public_path('images/banners/' . $png);
+
+            if (!file_exists($deskPath) && !file_exists($pngPath)) {
+                continue;
+            }
+
+            $ver = @filemtime(file_exists($deskPath) ? $deskPath : $pngPath) ?: 1;
+            $mobVer = @filemtime(file_exists($mobPath) ? $mobPath : $pngPath) ?: $ver;
+
+            $slides[] = [
+                'id' => $def['id'],
+                'position' => 'hero',
+                'title' => $def['title'],
+                'subtitle' => $def['subtitle'],
+                'image' => asset('images/banners/' . rawurlencode(file_exists($deskPath) ? $deskWebp : $png)) . '?v=' . $ver,
+                'mobile_image' => asset('images/banners/' . rawurlencode(file_exists($mobPath) ? $mobWebp : $png)) . '?v=' . $mobVer,
+                'fallback_image' => asset('images/banners/' . rawurlencode($png)) . '?v=' . (@filemtime($pngPath) ?: $ver),
+                'link' => $def['link'],
+                'button_text' => $def['button_text'],
+            ];
+        }
+
+        return $slides;
     }
 }

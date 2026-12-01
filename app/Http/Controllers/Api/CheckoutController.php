@@ -11,12 +11,14 @@ use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\RazorpayTransaction;
 use App\Services\ActivityTracker;
+use App\Services\PricingService;
 use App\Services\RazorpayService;
 use App\Services\ShiprocketService;
 use App\Support\MetaConversionsApi;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -34,8 +36,8 @@ class CheckoutController extends Controller
         $cartRecord = $this->resolveCartRecord($request);
         $items = $this->extractItems($request, $cartRecord);
 
-        $couponCode = $request->input('coupon_code');
-        $pricing = $this->calculatePricing($items, $couponCode, $user?->id);
+        $couponCode = $request->input('coupon_code') ?: Cache::get("api_cart_coupon_{$cartRecord->id}");
+        $pricing = $this->calculatePricing($items, $couponCode, $user?->id, $user?->email, $user?->phone_number);
 
         return response()->json([
             'success' => true,
@@ -49,13 +51,101 @@ class CheckoutController extends Controller
                 'state' => $user->state,
                 'pincode' => $user->pincode,
             ] : null,
-            'items' => $pricing['line_items'],
+            'items' => $this->formatApiLineItems($pricing['line_items']),
             'subtotal' => $pricing['subtotal'],
             'discount' => $pricing['discount'],
             'coupon_code' => $pricing['coupon_code'],
+            'coupon' => $pricing['coupon'] ? [
+                'code' => $pricing['coupon']->code,
+                'discount' => $pricing['discount'],
+                'type' => $pricing['coupon']->discount_type,
+                'label' => $pricing['coupon']->label,
+            ] : null,
+            'friday_deal' => $pricing['friday_deal'],
             'shipping' => $pricing['shipping'],
             'total' => $pricing['total'],
             'razorpay_key' => app(RazorpayService::class)->keyId(),
+        ]);
+    }
+
+    /**
+     * Apply a promo coupon directly at checkout (persisted to cart).
+     */
+    public function applyCoupon(Request $request): JsonResponse
+    {
+        $code = strtoupper(trim((string) $request->input('code')));
+        if ($code === '') {
+            return response()->json(['success' => false, 'message' => 'Please enter a coupon code.'], 422);
+        }
+
+        $user = Auth::user();
+        $cartRecord = $this->resolveCartRecord($request);
+        $items = $this->extractItems($request, $cartRecord);
+        if (empty($items)) {
+            return response()->json(['success' => false, 'message' => 'Your cart is empty.'], 422);
+        }
+
+        $coupon = Coupon::query()->where('code', $code)->first();
+        if (!$coupon) {
+            return response()->json(['success' => false, 'message' => 'Invalid coupon code.'], 422);
+        }
+
+        $email = $request->input('email') ?: $user?->email;
+        $phone = $request->input('phone') ?: $user?->phone_number;
+        $pricingService = app(PricingService::class);
+        $base = $pricingService->breakdownItems($items, null, $user?->id, $email, $phone);
+
+        if (!$coupon->isValidFor($base['subtotal'], $user?->id, $email, $phone)) {
+            return response()->json([
+                'success' => false,
+                'message' => $pricingService->couponInvalidMessage($coupon, $base['subtotal'], $user?->id, $email, $phone),
+            ], 422);
+        }
+
+        $pricing = $pricingService->breakdownItems($items, $code, $user?->id, $email, $phone);
+        Cache::put("api_cart_coupon_{$cartRecord->id}", $coupon->code, now()->addDays(7));
+
+        return response()->json([
+            'success' => true,
+            'message' => "Coupon \"{$coupon->code}\" applied successfully!",
+            'coupon' => [
+                'code' => $coupon->code,
+                'discount' => (float) $pricing['discount'],
+                'type' => $coupon->discount_type,
+                'label' => $coupon->label,
+            ],
+            'pricing' => [
+                'subtotal' => $pricing['subtotal'],
+                'discount' => $pricing['discount'],
+                'gst' => $pricing['gst'],
+                'total' => $pricing['total'],
+                'friday_deal' => $pricing['friday_deal'],
+            ],
+        ]);
+    }
+
+    /**
+     * Remove the applied promo coupon at checkout.
+     */
+    public function removeCoupon(Request $request): JsonResponse
+    {
+        $user = Auth::user();
+        $cartRecord = $this->resolveCartRecord($request);
+        Cache::forget("api_cart_coupon_{$cartRecord->id}");
+
+        $items = $this->extractItems($request, $cartRecord);
+        $pricing = $this->calculatePricing($items, null, $user?->id, $user?->email, $user?->phone_number);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Coupon removed.',
+            'pricing' => [
+                'subtotal' => $pricing['subtotal'],
+                'discount' => 0.0,
+                'gst' => $pricing['gst'] ?? 0.0,
+                'total' => $pricing['total'],
+                'friday_deal' => $pricing['friday_deal'],
+            ],
         ]);
     }
 
@@ -88,7 +178,19 @@ class CheckoutController extends Controller
         }
 
         $userId = Auth::id();
-        $pricing = $this->calculatePricing($items, $validated['coupon_code'] ?? null, $userId);
+        $couponCode = !empty($validated['coupon_code'])
+            ? strtoupper(trim((string) $validated['coupon_code']))
+            : Cache::get("api_cart_coupon_{$cartRecord->id}");
+
+        $pricing = $this->calculatePricing($items, $couponCode, $userId, $validated['email'], $validated['phone']);
+
+        if (!empty($couponCode) && $pricing['coupon_code'] === null) {
+            $coupon = Coupon::query()->where('code', $couponCode)->first();
+            $message = $coupon
+                ? app(PricingService::class)->couponInvalidMessage($coupon, $pricing['subtotal'], $userId, $validated['email'], $validated['phone'])
+                : 'Invalid coupon code.';
+            return response()->json(['success' => false, 'message' => $message], 422);
+        }
 
         // Verify stock before proceeding
         foreach ($pricing['line_items'] as $line) {
@@ -200,7 +302,19 @@ class CheckoutController extends Controller
         $items = $this->extractItems($request, $cartRecord, $orderData['items'] ?? null);
 
         $userId = Auth::id();
-        $pricing = $this->calculatePricing($items, $orderData['coupon_code'] ?? null, $userId);
+        $couponCode = !empty($orderData['coupon_code'])
+            ? strtoupper(trim((string) $orderData['coupon_code']))
+            : Cache::get("api_cart_coupon_{$cartRecord->id}");
+
+        $pricing = $this->calculatePricing($items, $couponCode, $userId, $orderData['email'], $orderData['phone']);
+
+        if (!empty($couponCode) && $pricing['coupon_code'] === null) {
+            $coupon = Coupon::query()->where('code', $couponCode)->first();
+            $message = $coupon
+                ? app(PricingService::class)->couponInvalidMessage($coupon, $pricing['subtotal'], $userId, $orderData['email'], $orderData['phone'])
+                : 'Invalid coupon code.';
+            return response()->json(['success' => false, 'message' => $message], 422);
+        }
 
         $order = $this->createOrderInDb($orderData, $pricing, [
             'payment_method' => 'online',
@@ -312,7 +426,8 @@ class CheckoutController extends Controller
                 $order->items()->get(['product_id', 'size', 'color', 'quantity'])->all()
             );
 
-            // Empty cart record
+            // Empty cart record and clear persisted coupon
+            Cache::forget("api_cart_coupon_{$cartRecord->id}");
             $cartRecord->items = [];
             $cartRecord->status = Cart::STATUS_CONVERTED;
             $cartRecord->converted_at = now();
@@ -392,35 +507,62 @@ class CheckoutController extends Controller
         return $items;
     }
 
-    protected function calculatePricing(array $items, ?string $couponCode, ?int $userId): array
+    protected function calculatePricing(array $items, ?string $couponCode, ?int $userId, ?string $email = null, ?string $phone = null): array
     {
-        $subtotal = 0.0;
-        foreach ($items as $item) {
-            $subtotal += $item['total'];
+        if (empty($items)) {
+            return [
+                'line_items' => [],
+                'subtotal' => 0.0,
+                'discount' => 0.0,
+                'gst' => 0.0,
+                'coupon_code' => null,
+                'coupon' => null,
+                'friday_deal' => [
+                    'is_active_day' => true,
+                    'is_eligible' => false,
+                    'non_short_kurti_count' => 0,
+                    'short_kurti_count' => 0,
+                    'discount_amount' => 0.0,
+                    'unlocked' => false,
+                ],
+                'shipping' => 0.0,
+                'total' => 0.0,
+            ];
         }
 
-        $discount = 0.0;
-        $appliedCode = null;
-
-        if ($couponCode) {
-            $coupon = Coupon::query()->where('code', strtoupper(trim($couponCode)))->first();
-            if ($coupon && $coupon->isValidFor($subtotal, $userId)) {
-                $discount = $coupon->calculateDiscount($subtotal);
-                $appliedCode = $coupon->code;
-            }
-        }
-
-        $shipping = 0.0;
-        $total = max(0, $subtotal - $discount + $shipping);
+        $breakdown = app(PricingService::class)->breakdownItems($items, $couponCode, $userId, $email, $phone);
 
         return [
-            'line_items' => $items,
-            'subtotal' => round($subtotal, 2),
-            'discount' => round($discount, 2),
-            'coupon_code' => $appliedCode,
-            'shipping' => $shipping,
-            'total' => round($total, 2),
+            'line_items' => $breakdown['line_items'],
+            'subtotal' => $breakdown['subtotal'],
+            'discount' => $breakdown['discount'],
+            'gst' => $breakdown['gst'],
+            'coupon_code' => $breakdown['coupon_code'],
+            'coupon' => $breakdown['coupon'],
+            'friday_deal' => $breakdown['friday_deal'],
+            'shipping' => 0.0,
+            'total' => $breakdown['total'],
         ];
+    }
+
+    protected function formatApiLineItems(array $lineItems): array
+    {
+        return array_values(array_map(function (array $line) {
+            $product = $line['product'];
+            return [
+                'product_id' => $product->id,
+                'name' => $product->name,
+                'slug' => $product->slug,
+                'image' => $product->image_url,
+                'size' => $line['size'],
+                'color' => $line['color'],
+                'dupatta' => $line['dupatta'],
+                'quantity' => $line['quantity'],
+                'price' => $line['price'],
+                'friday_deal_price' => $line['friday_deal_price'] ?? null,
+                'total' => $line['total'],
+            ];
+        }, $lineItems));
     }
 
     protected function resolveCartRecord(Request $request): Cart
