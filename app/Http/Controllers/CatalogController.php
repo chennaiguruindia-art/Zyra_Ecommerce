@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Product;
+use App\Services\MetaCatalogFeedService;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class CatalogController extends Controller
 {
@@ -60,6 +62,35 @@ class CatalogController extends Controller
         return response()->json([
             'products' => $products,
             'categories' => $categories,
+        ]);
+    }
+
+    /**
+     * Stream the live product catalog in Meta (Facebook / Instagram) 70-column CSV format.
+     */
+    public function csv(Request $request, MetaCatalogFeedService $feedService): StreamedResponse
+    {
+        $products = Product::query()
+            ->with(['category', 'subcategory', 'sizes', 'colors', 'images'])
+            ->latest('id')
+            ->get();
+
+        $baseUrl = rtrim($request->getSchemeAndHttpHost() ?: MetaCatalogFeedService::DEFAULT_BASE_URL, '/');
+        $includeDescriptions = $request->query('descriptions', '1') !== '0';
+        $fileName = 'zyra-meta-catalog-' . now()->format('Y-m-d') . '.csv';
+
+        return response()->streamDownload(function () use ($feedService, $products, $baseUrl, $includeDescriptions) {
+            $out = fopen('php://output', 'w');
+            if ($out === false) {
+                return;
+            }
+
+            $feedService->writeCsvToStream($out, $products, $baseUrl, $includeDescriptions);
+            fclose($out);
+        }, $fileName, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => "attachment; filename=\"{$fileName}\"",
+            'Cache-Control' => 'no-store, no-cache, must-revalidate',
         ]);
     }
 }

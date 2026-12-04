@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', $product['name'] . ' | ZYRA Lifestyle')
-@section('meta_description', $product['description'])
+@section('meta_description', $product['description'] ?? '')
 @section('og_title', $product['name'] . ' - ₹' . $product['price'])
 @section('og_image', $product['image'])
 @section('og_type', 'product')
@@ -246,7 +246,7 @@
                             Buy Now
                         </button>
 
-                        <button type="button" class="zyra-pdp-wishlist-btn zyra-wishlist-btn" data-product-id="{{ $product['id'] }}" onclick="ZyraWishlist.toggleWishlist({{ $product['id'] }}, this)" title="Add to Wishlist" aria-label="Add to Wishlist">
+                        <button type="button" class="zyra-pdp-wishlist-btn zyra-wishlist-btn" data-product-id="{{ $product['id'] }}" data-product-price="{{ (float) ($product['price'] ?? 0) }}" onclick="ZyraWishlist.toggleWishlist({{ $product['id'] }}, this)" title="Add to Wishlist" aria-label="Add to Wishlist">
                             <i class="bi bi-heart"></i>
                         </button>
 
@@ -563,14 +563,23 @@
     window.ZYRA_CURRENT_PRODUCT = @json($product);
 
     // Meta Pixel – ViewContent (product detail page)
-    window.zyraMeta && window.zyraMeta.track('ViewContent', {
-        content_ids: [String(@json($product['id'] ?? ''))],
-        content_type: 'product',
-        content_name: @json($product['name'] ?? ''),
-        content_category: @json($product['category'] ?? ''),
-        value: {{ (float) ($product['price'] ?? 0) }},
-        currency: 'INR'
-    });
+    (function () {
+        if (!window.zyraMeta) return;
+        const productId = String(@json($product['id'] ?? ''));
+        const productPrice = Math.round(({{ (float) ($product['price'] ?? 0) }}) * 100) / 100;
+        const payload = {
+            content_ids: [productId],
+            content_type: 'product',
+            content_name: @json($product['name'] ?? ''),
+            content_category: @json($product['category'] ?? '')
+        };
+        if (productPrice > 0) {
+            payload.value = productPrice;
+            payload.currency = 'INR';
+            payload.contents = [{ id: productId, quantity: 1, item_price: productPrice }];
+        }
+        window.zyraMeta.track('ViewContent', payload);
+    })();
 
     let selectedDupatta = true;
     document.addEventListener('DOMContentLoaded', () => {

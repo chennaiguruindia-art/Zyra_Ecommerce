@@ -268,7 +268,7 @@ const ZyraSearch = {
                                 ${p.badge ? `<span class="badge-zyra-${p.badge.toLowerCase().replace(/\s+/g, '')}">${p.badge}</span>` : ''}
                             </span>
                         </a>
-                        <button type="button" class="msrch-wish" data-product-id="${p.id}" onclick="ZyraWishlist.toggleWishlist(${p.id}, this)" title="Wishlist" aria-label="Wishlist">
+                        <button type="button" class="msrch-wish" data-product-id="${p.id}" data-product-price="${price}" onclick="ZyraWishlist.toggleWishlist(${p.id}, this)" title="Wishlist" aria-label="Wishlist">
                             <i class="bi bi-heart"></i>
                         </button>
                         <div class="msrch-body">

@@ -39,8 +39,11 @@ const ZyraWishlist = {
             return false;
         }
 
-        const product = window.ZyraDB ? window.ZyraDB.getProductById(id) : null;
+        const product = (window.ZyraDB ? window.ZyraDB.getProductById(id) : null)
+            || (window.ZYRA_CURRENT_PRODUCT && Number(window.ZYRA_CURRENT_PRODUCT.id) === id ? window.ZYRA_CURRENT_PRODUCT : null);
         const productName = product ? product.name : 'Product';
+        const rawPrice = product?.price ?? buttonEl?.dataset?.productPrice ?? 0;
+        const itemPrice = Math.round((Number(rawPrice) || 0) * 100) / 100;
 
         const index = list.indexOf(id);
         if (index > -1) {
@@ -57,12 +60,17 @@ const ZyraWishlist = {
             }
             // Meta Pixel – AddToWishlist
             if (window.zyraMeta) {
-                window.zyraMeta.track('AddToWishlist', {
+                const payload = {
                     content_ids: [String(id)],
                     content_name: productName,
-                    content_type: 'product',
-                    currency: 'INR'
-                });
+                    content_type: 'product'
+                };
+                if (itemPrice > 0) {
+                    payload.value = itemPrice;
+                    payload.currency = 'INR';
+                    payload.contents = [{ id: String(id), quantity: 1, item_price: itemPrice }];
+                }
+                window.zyraMeta.track('AddToWishlist', payload);
             }
         }
 

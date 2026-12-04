@@ -60,15 +60,20 @@ class MetaConversionsApi
 
         $nameParts = preg_split('/\s+/', trim((string) $order->customer_name)) ?: [''];
 
-        return self::track($request, 'Purchase', [
-            'value' => round((float) $order->total, 2),
-            'currency' => 'INR',
+        $purchaseValue = round((float) $order->total, 2);
+        $customData = [
             'order_id' => (string) $order->order_number,
             'content_type' => 'product',
             'content_ids' => $contentIds,
             'contents' => $contents,
             'num_items' => (int) $order->items->sum('quantity'),
-        ], [
+        ];
+        if ($purchaseValue > 0) {
+            $customData['value'] = $purchaseValue;
+            $customData['currency'] = 'INR';
+        }
+
+        return self::track($request, 'Purchase', $customData, [
             'em' => $order->customer_email,
             'ph' => $order->customer_phone,
             'fn' => $nameParts[0] ?? '',
@@ -221,10 +226,13 @@ class MetaConversionsApi
         return hash('sha256', $value);
     }
 
-    /** Drop empty entries so Meta never receives blank fields. */
-    private static function cleanCustomData(array $customData): array
+    /**
+     * Drop empty entries and ensure Meta's value (> 0) and currency (3-letter ISO)
+     * constraints are always satisfied.
+     */
+    public static function cleanCustomData(array $customData): array
     {
-        return array_filter($customData, static function ($value) {
+        $cleaned = array_filter($customData, static function ($value) {
             if ($value === null || $value === '' || $value === []) {
                 return false;
             }
@@ -235,6 +243,20 @@ class MetaConversionsApi
 
             return true;
         });
+
+        $hasNumericValue = isset($cleaned['value']) && is_numeric($cleaned['value']);
+        $numericValue = $hasNumericValue ? round((float) $cleaned['value'], 2) : 0.0;
+
+        if ($numericValue > 0) {
+            $cleaned['value'] = $numericValue;
+            $rawCurrency = is_string($cleaned['currency'] ?? null) ? $cleaned['currency'] : 'INR';
+            $isoCurrency = strtoupper(substr((string) preg_replace('/[^A-Za-z]/', '', $rawCurrency), 0, 3));
+            $cleaned['currency'] = strlen($isoCurrency) === 3 ? $isoCurrency : 'INR';
+        } else {
+            unset($cleaned['value'], $cleaned['currency']);
+        }
+
+        return $cleaned;
     }
 
     /**

@@ -475,6 +475,34 @@ const ZyraCheckout = {
         if (totalEl) totalEl.textContent = `₹${pricing.total}`;
     },
 
+    getCheckoutMetaContext() {
+        const serverCart = Array.isArray(window.ZYRA_SERVER_CART) ? window.ZYRA_SERVER_CART : [];
+        const cart = serverCart.length > 0 ? serverCart : this.readBrowserCart();
+
+        const contents = cart.map(item => ({
+            id: String(item.id),
+            quantity: parseInt(item.quantity, 10) || 1,
+            item_price: Math.round((parseFloat(item.price) || 0) * 100) / 100
+        }));
+
+        const contentIds = contents.map(c => c.id);
+        const numItems = contents.reduce((sum, c) => sum + c.quantity, 0);
+        const rawCartSum = contents.reduce((sum, c) => sum + (c.item_price * c.quantity), 0);
+
+        const totalEl = document.getElementById('checkoutTotal');
+        const domText = totalEl ? totalEl.textContent.replace(/[^0-9.]/g, '') : '';
+        const domValue = domText ? parseFloat(domText) : 0;
+        const fallbackValue = Math.max(0, rawCartSum - (Number(this.appliedDiscount) || 0));
+        const finalValue = Math.round(((domValue > 0 ? domValue : fallbackValue) || 0) * 100) / 100;
+
+        return {
+            value: finalValue,
+            contentIds,
+            contents,
+            numItems
+        };
+    },
+
     bindPaymentSelectors() {
         const tabs   = document.querySelectorAll('.zyra-pay-tab');
         const panels = document.querySelectorAll('.zyra-pay-panel');
@@ -511,11 +539,19 @@ const ZyraCheckout = {
                 switchTo(tab.dataset.method);
                 // Meta Pixel – AddPaymentInfo (fires each time user selects a payment method)
                 if (window.zyraMeta) {
-                    window.zyraMeta.track('AddPaymentInfo', {
+                    const metaCtx = this.getCheckoutMetaContext();
+                    const payload = {
                         content_type: 'product',
                         payment_method: tab.dataset.method,
-                        currency: 'INR'
-                    });
+                        content_ids: metaCtx.contentIds,
+                        contents: metaCtx.contents,
+                        num_items: metaCtx.numItems
+                    };
+                    if (metaCtx.value > 0) {
+                        payload.value = metaCtx.value;
+                        payload.currency = 'INR';
+                    }
+                    window.zyraMeta.track('AddPaymentInfo', payload);
                 }
             });
         });

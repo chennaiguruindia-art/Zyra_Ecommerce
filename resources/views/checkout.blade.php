@@ -658,14 +658,20 @@ select.ck-input { appearance: none; background-image: url("data:image/svg+xml,%3
                 item_price: parseFloat(item.price) || 0
             };
         });
-        window.zyraMeta.track('InitiateCheckout', {
+        var cartSum = contents.reduce(function (sum, c) { return sum + (c.item_price * c.quantity); }, 0);
+        var serverTotal = {{ (float) ($cartTotal ?? 0) }};
+        var checkoutValue = Math.round(((serverTotal > 0 ? serverTotal : cartSum) || 0) * 100) / 100;
+        var payload = {
             content_ids: contents.map(function (c) { return c.id; }),
             content_type: 'product',
             contents: contents,
-            value: {{ (float) ($cartTotal ?? 0) }},
-            currency: 'INR',
             num_items: cart.reduce(function (sum, item) { return sum + (parseInt(item.quantity) || 1); }, 0)
-        });
+        };
+        if (checkoutValue > 0) {
+            payload.value = checkoutValue;
+            payload.currency = 'INR';
+        }
+        window.zyraMeta.track('InitiateCheckout', payload);
     })();
 </script>
 @endpush

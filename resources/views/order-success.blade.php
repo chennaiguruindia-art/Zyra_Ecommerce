@@ -121,9 +121,8 @@
 @php
     // Meta purchase payload (built server side; @json cannot handle deeply
     // nested expressions inline, so it is precomputed here).
+    $purchaseValue = round((float) $totalAmount, 2);
     $purchasePayload = [
-        'value' => round((float) $totalAmount, 2),
-        'currency' => 'INR',
         'order_id' => $orderNumber,
         'content_type' => 'product',
         'content_ids' => $items->map(fn ($it) => (string) ($it->product_id ?? $it->product_name))->values()->all(),
@@ -134,6 +133,10 @@
         ])->values()->all(),
         'num_items' => (int) $items->sum('quantity'),
     ];
+    if ($purchaseValue > 0) {
+        $purchasePayload['value'] = $purchaseValue;
+        $purchasePayload['currency'] = 'INR';
+    }
 @endphp
 <script>
     // Meta Pixel – Purchase with the SAME event id the server sent to the

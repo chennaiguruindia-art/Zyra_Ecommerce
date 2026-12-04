@@ -29,7 +29,7 @@
         </div>
 
         <!-- Wishlist Button -->
-        <button type="button" class="zyra-wishlist-btn" data-product-id="{{ $id }}" onclick="ZyraWishlist.toggleWishlist({{ $id }}, this)" title="Love it" aria-label="Love it">
+        <button type="button" class="zyra-wishlist-btn" data-product-id="{{ $id }}" data-product-price="{{ (float) $price }}" onclick="ZyraWishlist.toggleWishlist({{ $id }}, this)" title="Love it" aria-label="Love it">
             <i class="bi bi-heart"></i>
         </button>
 

@@ -21,9 +21,14 @@
         </h1>
         <p class="text-muted mb-0">Manage pricing, availability, and details for all your women's fashion items.</p>
     </div>
-    <a href="{{ route('seller.products.add') }}" class="btn btn-zyra-primary">
-        <i class="bi bi-plus-lg me-1"></i> Add New Product
-    </a>
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+        <a href="{{ route('catalog.csv') }}" class="btn btn-outline-success">
+            <i class="bi bi-filetype-csv me-1"></i> Export Meta CSV
+        </a>
+        <a href="{{ route('seller.products.add') }}" class="btn btn-zyra-primary">
+            <i class="bi bi-plus-lg me-1"></i> Add New Product
+        </a>
+    </div>
 </div>
 
 <!-- Filters & Search Toolbar -->
