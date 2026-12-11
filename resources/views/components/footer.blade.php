@@ -4,13 +4,15 @@
         <div class="row g-4">
             
             <!-- Brand Column -->
-            <div class="col-lg-3 col-md-6">
-                <a href="{{ route('home') }}" class="zyra-brand-logo zyra-footer-brand text-white">
-                    <img src="{{ asset('images/logo/white_logo.png') }}" alt="ZYRA" class="zyra-logo-image zyra-logo-image-footer">
-                </a>
-                <p class="text-muted small mb-3 pe-lg-3">
-                    Redefining modern Indian women's everyday wardrobe with timeless silhouettes, breathable fabrics, and effortless elegance.
-                </p>
+            <div class="col-lg-3 col-md-6 zyra-footer-brand-col">
+                <div class="zyra-footer-brand-row">
+                    <a href="{{ route('home') }}" class="zyra-brand-logo zyra-footer-brand text-white">
+                        <img src="{{ asset('images/logo/white_logo.png') }}" alt="ZYRA" class="zyra-logo-image zyra-logo-image-footer">
+                    </a>
+                    <p class="text-muted small mb-3 pe-lg-3 zyra-footer-brand-desc">
+                        Redefining modern Indian women's everyday wardrobe with timeless silhouettes, breathable fabrics, and effortless elegance.
+                    </p>
+                </div>
                 <div class="zyra-social-links">
                     <a href="https://www.instagram.com/zyraofficial46/" target="_blank" rel="noopener noreferrer" title="Instagram"><i class="bi bi-instagram"></i></a>
                     <a href="https://www.facebook.com/profile.php?id=61591489273734" target="_blank" rel="noopener noreferrer" title="Facebook"><i class="bi bi-facebook"></i></a>
@@ -59,8 +61,10 @@
                         <button class="btn btn-secondary" type="submit">Join</button>
                     </div>
                 </form>
-                <div class="small text-muted">
-                    <i class="bi bi-envelope me-1"></i> hello@shopwithzyra.in &nbsp;|&nbsp; <i class="bi bi-telephone me-1"></i> +91 9884875555
+                <div class="small text-muted zyra-footer-contact">
+                    <span><i class="bi bi-envelope me-1"></i> hello@shopwithzyra.in</span>
+                    <span class="zyra-footer-contact-sep">&nbsp;|&nbsp;</span>
+                    <span><i class="bi bi-telephone me-1"></i> +91 9884875555</span>
                 </div>
             </div>
 
