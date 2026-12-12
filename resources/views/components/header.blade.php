@@ -402,6 +402,9 @@
 
             <!-- Right-Side Action Icons -->
             <div class="zyra-header-icons d-flex align-items-center gap-2 ms-auto">
+                @if(config('theme.christmas_enabled'))
+                    @include('components.christmas-tree')
+                @endif
 
                 <!-- Wishlist Icon with Dynamic Badge -->
                 <a href="{{ route('wishlist') }}" class="icon-btn" title="Wishlist">

@@ -586,6 +586,81 @@ body.zyra-christmas-theme {
         width: 175px;
         left: -210px;
     }
+
+    .zyra-xmas-tree {
+        width: 28px;
+        margin-right: 0;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .zyra-xmas-tree {
+        width: 24px;
+    }
+}
+
+/* Static Glowing Christmas Tree next to Header Wishlist Heart */
+.zyra-xmas-tree {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    flex: 0 0 auto;
+    margin-right: 2px;
+    pointer-events: none;
+    filter: drop-shadow(0 3px 6px rgba(13, 34, 25, 0.16));
+}
+
+.zyra-xmas-tree-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.zyra-tree-star {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: zyraTreeStarGlow 1.8s ease-in-out infinite alternate;
+}
+
+.zyra-tree-light {
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+.zyra-tl-1 { animation: zyraTreeLightOnOff 1.4s steps(2, end) infinite; }
+.zyra-tl-2 { animation: zyraTreeLightOnOff 1.8s steps(2, end) infinite 0.5s; }
+.zyra-tl-3 { animation: zyraTreeLightOnOff 1.6s steps(2, end) infinite 1.0s; }
+
+@keyframes zyraTreeLightOnOff {
+    0%, 100% {
+        opacity: 1;
+        filter: drop-shadow(0 0 6px currentColor) drop-shadow(0 0 10px #FFF3C4);
+        transform: scale(1.15);
+    }
+    50% {
+        opacity: 0.2;
+        filter: none;
+        transform: scale(0.85);
+    }
+}
+
+@keyframes zyraTreeStarGlow {
+    0% {
+        filter: drop-shadow(0 0 4px #F7D060);
+        transform: scale(0.96);
+    }
+    100% {
+        filter: drop-shadow(0 0 12px #FFF3C4);
+        transform: scale(1.06);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .zyra-tree-light,
+    .zyra-tree-star {
+        animation: none !important;
+    }
 }
 
 /* Grand Royal Pine Footer (Preserves desktop & mobile footer layout) */
