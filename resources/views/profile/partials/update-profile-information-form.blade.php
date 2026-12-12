@@ -47,6 +47,13 @@
             @endif
         </div>
 
+        @if ($user->phone_number)
+            <div>
+                <x-input-label for="phone_number" :value="__('Phone Number')" />
+                <x-text-input id="phone_number" type="tel" class="mt-1 block w-full bg-gray-100" :value="'+91 ' . $user->phone_number" readonly />
+            </div>
+        @endif
+
         <div class="flex items-center gap-4">
             <x-primary-button>{{ __('Save') }}</x-primary-button>
 

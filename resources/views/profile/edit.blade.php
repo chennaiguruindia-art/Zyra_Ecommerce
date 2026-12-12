@@ -25,8 +25,10 @@
                 </div>
                 <h5 class="fw-bold mb-1">{{ $user->name }}</h5>
                 <p class="text-muted small mb-0">{{ $user->email }}</p>
-                @if ($user->role)
-                    <span class="badge bg-dark text-uppercase mt-2" style="letter-spacing: 0.5px;">{{ $user->role }}</span>
+                @if ($user->phone_number)
+                    <p class="text-muted small mb-0 mt-1">
+                        <i class="bi bi-telephone me-1"></i>+91 {{ $user->phone_number }}
+                    </p>
                 @endif
             </div>
         </div>
@@ -57,6 +59,13 @@
                         <input id="email" name="email" type="email" class="form-control @error('email') is-invalid @enderror" value="{{ old('email', $user->email) }}" required autocomplete="username">
                         @error('email') <div class="invalid-feedback">{{ $message }}</div> @enderror
                     </div>
+
+                    @if ($user->phone_number)
+                        <div class="mb-3">
+                            <label for="phone_number" class="form-label fw-semibold">Phone Number</label>
+                            <input id="phone_number" type="tel" class="form-control" value="+91 {{ $user->phone_number }}" readonly>
+                        </div>
+                    @endif
 
                     <div class="mb-3">
                         <label for="avatar" class="form-label fw-semibold">Profile Picture</label>
