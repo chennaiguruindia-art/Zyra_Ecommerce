@@ -230,18 +230,71 @@ window.ZyraApp = {
     // Product Gallery on Details Page
     bindProductGallery() {
         const mainImage = document.getElementById('productMainImage');
-        const thumbs = document.querySelectorAll('.zyra-thumb-item');
+        const thumbs = Array.from(document.querySelectorAll('.zyra-thumb-item'));
 
         if (!mainImage || thumbs.length === 0) return;
 
-        thumbs.forEach(thumb => {
+        let currentIndex = Math.max(0, thumbs.findIndex(t => t.classList.contains('active')));
+
+        const showImageAt = (index) => {
+            const nextIndex = (index + thumbs.length) % thumbs.length;
+            currentIndex = nextIndex;
+            thumbs[nextIndex].click();
+        };
+
+        thumbs.forEach((thumb, idx) => {
             thumb.addEventListener('click', () => {
+                currentIndex = idx;
                 thumbs.forEach(t => t.classList.remove('active'));
                 thumb.classList.add('active');
                 const newSrc = thumb.getAttribute('data-img-src') || thumb.querySelector('img').src;
                 mainImage.src = newSrc;
             });
         });
+
+        // Touch & Mouse Swipe support when multiple images exist
+        const galleryMain = mainImage.closest('.zyra-pdp-gallery-main') || mainImage.parentElement;
+        if (thumbs.length > 1 && galleryMain) {
+            galleryMain.style.touchAction = 'pan-y';
+            mainImage.setAttribute('draggable', 'false');
+            mainImage.addEventListener('dragstart', (e) => e.preventDefault());
+
+            let touchStartX = 0;
+            let touchStartY = 0;
+
+            galleryMain.addEventListener('touchstart', (e) => {
+                if (e.touches.length !== 1) return;
+                touchStartX = e.touches[0].clientX;
+                touchStartY = e.touches[0].clientY;
+            }, { passive: true });
+
+            galleryMain.addEventListener('touchend', (e) => {
+                if (e.changedTouches.length !== 1) return;
+                const dx = e.changedTouches[0].clientX - touchStartX;
+                const dy = e.changedTouches[0].clientY - touchStartY;
+                if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+                    showImageAt(dx < 0 ? currentIndex + 1 : currentIndex - 1);
+                }
+            }, { passive: true });
+
+            let mouseStartX = 0;
+            let isMouseDown = false;
+
+            galleryMain.addEventListener('mousedown', (e) => {
+                if (e.button !== 0) return;
+                isMouseDown = true;
+                mouseStartX = e.clientX;
+            });
+
+            window.addEventListener('mouseup', (e) => {
+                if (!isMouseDown) return;
+                isMouseDown = false;
+                const dx = e.clientX - mouseStartX;
+                if (Math.abs(dx) > 45) {
+                    showImageAt(dx < 0 ? currentIndex + 1 : currentIndex - 1);
+                }
+            });
+        }
 
         // Hover Zoom effect
         mainImage.addEventListener('mousemove', (e) => {
