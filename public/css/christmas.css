@@ -474,8 +474,117 @@ body.zyra-christmas-theme {
     .zyra-snowman-head,
     .zyra-snowman-arm-wave,
     .zyra-snowman-scarf-tail,
-    .zyra-snowman-eye {
+    .zyra-snowman-eye,
+    .zyra-xmas-sleigh-flight,
+    .zyra-deer-legs-a,
+    .zyra-deer-legs-b,
+    .zyra-santa-wave-arm {
         animation: none !important;
+    }
+
+    .zyra-xmas-sleigh-stage {
+        display: none !important;
+    }
+}
+
+/* 4D-Animated Flying Santa & Reindeer Sleigh */
+.zyra-xmas-sleigh-stage {
+    position: fixed;
+    top: 76px;
+    left: 0;
+    right: 0;
+    height: 110px;
+    pointer-events: none;
+    z-index: 1052;
+    overflow: hidden;
+    perspective: 700px;
+}
+
+.zyra-xmas-sleigh-flight {
+    position: absolute;
+    top: 8px;
+    left: -340px;
+    width: 260px;
+    transform-style: preserve-3d;
+    filter: drop-shadow(0 10px 16px rgba(13, 34, 25, 0.24));
+    animation: zyraSleighFly4D 16s linear infinite;
+}
+
+.zyra-xmas-sleigh-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.zyra-deer-legs-a {
+    transform-box: fill-box;
+    transform-origin: top center;
+    animation: zyraDeerGallopA 0.55s ease-in-out infinite alternate;
+}
+
+.zyra-deer-legs-b {
+    transform-box: fill-box;
+    transform-origin: top center;
+    animation: zyraDeerGallopB 0.55s ease-in-out infinite alternate;
+}
+
+.zyra-santa-wave-arm {
+    transform-box: fill-box;
+    transform-origin: bottom left;
+    animation: zyraSantaWave 0.9s ease-in-out infinite alternate;
+}
+
+.zyra-rudolph-nose {
+    filter: drop-shadow(0 0 6px #EF4444);
+}
+
+@keyframes zyraSleighFly4D {
+    0% {
+        transform: translateX(0) translateY(22px) scale(0.75) rotateZ(-4deg) rotateY(12deg);
+        opacity: 0;
+    }
+    8% {
+        opacity: 0.96;
+    }
+    28% {
+        transform: translateX(35vw) translateY(-6px) scale(1.04) rotateZ(-2deg) rotateY(4deg);
+    }
+    55% {
+        transform: translateX(68vw) translateY(10px) scale(1.12) rotateZ(1deg) rotateY(-4deg);
+    }
+    85% {
+        opacity: 0.96;
+    }
+    100% {
+        transform: translateX(calc(100vw + 380px)) translateY(-14px) scale(0.82) rotateZ(-5deg) rotateY(-12deg);
+        opacity: 0;
+    }
+}
+
+@keyframes zyraDeerGallopA {
+    0% { transform: rotate(-16deg); }
+    100% { transform: rotate(18deg); }
+}
+
+@keyframes zyraDeerGallopB {
+    0% { transform: rotate(18deg); }
+    100% { transform: rotate(-16deg); }
+}
+
+@keyframes zyraSantaWave {
+    0% { transform: rotate(-12deg); }
+    100% { transform: rotate(18deg); }
+}
+
+@media (max-width: 767.98px) {
+    .zyra-xmas-sleigh-stage {
+        top: 64px;
+        height: 80px;
+    }
+
+    .zyra-xmas-sleigh-flight {
+        width: 175px;
+        left: -210px;
     }
 }
 

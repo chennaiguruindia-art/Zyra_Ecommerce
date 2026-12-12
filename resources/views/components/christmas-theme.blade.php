@@ -35,6 +35,90 @@
 
 <canvas id="zyraSnowCanvas" aria-hidden="true"></canvas>
 
+{{-- 4D-Animated Flying Santa & Reindeer Sleigh --}}
+<div class="zyra-xmas-sleigh-stage" aria-hidden="true">
+    <div class="zyra-xmas-sleigh-flight">
+        <svg class="zyra-xmas-sleigh-svg" viewBox="0 0 320 96" fill="none">
+            <defs>
+                <linearGradient id="zyraSleighGold" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#F7D060"/>
+                    <stop offset="100%" stop-color="#B8860B"/>
+                </linearGradient>
+                <linearGradient id="zyraSleighRed" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#DC2626"/>
+                    <stop offset="100%" stop-color="#7F1D1D"/>
+                </linearGradient>
+                <linearGradient id="zyraTrailGrad" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#F7D060" stop-opacity="0"/>
+                    <stop offset="100%" stop-color="#F7D060" stop-opacity="0.75"/>
+                </linearGradient>
+            </defs>
+
+            <!-- Golden Stardust Trail -->
+            <path d="M4 62 Q48 52 84 62" stroke="url(#zyraTrailGrad)" stroke-width="3" stroke-linecap="round" stroke-dasharray="4 6"/>
+            <circle cx="24" cy="52" r="2" fill="#F7D060" opacity="0.65"/>
+            <circle cx="46" cy="68" r="1.8" fill="#FFF3C4" opacity="0.8"/>
+            <circle cx="66" cy="48" r="2.2" fill="#F7D060" opacity="0.85"/>
+
+            <!-- Sleigh Runners -->
+            <path d="M74 74 Q82 82 96 80 L152 80 Q168 80 172 68" stroke="url(#zyraSleighGold)" stroke-width="3" stroke-linecap="round" fill="none"/>
+            <path d="M98 72 L98 80 M138 72 L138 80" stroke="url(#zyraSleighGold)" stroke-width="2.5"/>
+
+            <!-- Gift Sack & Boxes in Sleigh -->
+            <rect x="92" y="42" width="16" height="16" rx="2" fill="#143628" stroke="#F7D060" stroke-width="1.2"/>
+            <rect x="98" y="42" width="4" height="16" fill="#F7D060"/>
+            <rect x="106" y="46" width="13" height="12" rx="2" fill="#F7D060"/>
+
+            <!-- Santa Claus -->
+            <circle cx="132" cy="44" r="9" fill="#B91C1C"/>
+            <circle cx="133" cy="31" r="6" fill="#FDE2C8"/>
+            <!-- Santa Beard -->
+            <path d="M128 33 Q133 41 139 33 Z" fill="#FFFFFF"/>
+            <!-- Santa Hat -->
+            <path d="M127 29 C128 21, 136 20, 141 25 Z" fill="#DC2626"/>
+            <circle cx="142" cy="25" r="2.2" fill="#FFFFFF"/>
+            <rect x="126" y="27" width="13" height="3" rx="1.5" fill="#FFFFFF"/>
+            <!-- Waving Arm -->
+            <path class="zyra-santa-wave-arm" d="M137 42 L147 33" stroke="#DC2626" stroke-width="4" stroke-linecap="round"/>
+
+            <!-- Sleigh Body -->
+            <path d="M84 52 C88 68, 102 74, 126 74 L148 74 C158 74, 166 64, 162 50 C154 55, 144 56, 136 52 L116 52 C104 52, 94 46, 84 52 Z"
+                  fill="url(#zyraSleighRed)" stroke="url(#zyraSleighGold)" stroke-width="2"/>
+
+            <!-- Golden Reins -->
+            <path d="M158 55 Q196 48 232 45 M158 57 Q216 49 278 44" stroke="#F7D060" stroke-width="1.2" opacity="0.85" fill="none"/>
+
+            <!-- Back Reindeer -->
+            <g class="zyra-deer-back">
+                <ellipse cx="222" cy="50" rx="14" ry="7.5" fill="#7C4D2B"/>
+                <path d="M232 47 L238 35 L245 36 L241 48 Z" fill="#7C4D2B"/>
+                <ellipse cx="242" cy="35" rx="5.5" ry="3.8" fill="#7C4D2B"/>
+                <!-- Antlers -->
+                <path d="M238 31 L234 22 M236 26 L231 24 M241 31 L244 22 M242 26 L247 24" stroke="#4A2C16" stroke-width="1.5" stroke-linecap="round"/>
+                <!-- Galloping Legs -->
+                <path class="zyra-deer-legs-a" d="M212 55 L204 68 M216 56 L213 70" stroke="#5C361B" stroke-width="2.6" stroke-linecap="round"/>
+                <path class="zyra-deer-legs-b" d="M229 55 L238 66 M232 54 L242 62" stroke="#5C361B" stroke-width="2.6" stroke-linecap="round"/>
+            </g>
+
+            <!-- Lead Reindeer (Rudolph with Glowing Red Nose) -->
+            <g class="zyra-deer-lead">
+                <ellipse cx="272" cy="46" rx="15" ry="8" fill="#8D5833"/>
+                <path d="M282 43 L289 30 L296 31 L291 44 Z" fill="#8D5833"/>
+                <ellipse cx="294" cy="30" rx="6" ry="4" fill="#8D5833"/>
+                <!-- Gold Collar -->
+                <path d="M282 41 L290 43" stroke="#F7D060" stroke-width="2.4" stroke-linecap="round"/>
+                <!-- Glowing Red Nose -->
+                <circle class="zyra-rudolph-nose" cx="300" cy="30" r="2.8" fill="#EF4444"/>
+                <!-- Antlers -->
+                <path d="M290 26 L286 16 M288 21 L282 19 M293 26 L297 16 M295 21 L300 19" stroke="#4A2C16" stroke-width="1.6" stroke-linecap="round"/>
+                <!-- Galloping Legs -->
+                <path class="zyra-deer-legs-b" d="M262 52 L252 65 M266 53 L262 68" stroke="#6B3F20" stroke-width="2.8" stroke-linecap="round"/>
+                <path class="zyra-deer-legs-a" d="M280 51 L291 62 M283 50 L295 57" stroke="#6B3F20" stroke-width="2.8" stroke-linecap="round"/>
+            </g>
+        </svg>
+    </div>
+</div>
+
 {{-- Floating Interactive Gift Box (Bottom-Left) --}}
 <button type="button" class="zyra-xmas-gift-btn" id="zyraXmasGiftBtn" aria-label="Open Festive Surprise Gift" title="Open Festive Gift">
     <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
