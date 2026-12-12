@@ -66,12 +66,18 @@
     <!-- Custom CSS -->
     <link rel="stylesheet" href="{{ asset('css/style.css') }}?v={{ time() }}">
     <link rel="stylesheet" href="{{ asset('css/responsive.css') }}?v={{ time() }}">
+    @if(config('theme.christmas_enabled'))
+        <link rel="stylesheet" href="{{ asset('css/christmas.css') }}?v={{ time() }}">
+    @endif
 
     @stack('styles')
 
     @include('components.meta-pixel')
 </head>
-<body data-auth="{{ auth()->check() ? 'true' : 'false' }}">
+<body data-auth="{{ auth()->check() ? 'true' : 'false' }}" class="{{ config('theme.christmas_enabled') ? 'zyra-christmas-theme' : '' }}">
+    @if(config('theme.christmas_enabled'))
+        @include('components.christmas-theme')
+    @endif
 
     <!-- Header Component -->
     @include('components.header')

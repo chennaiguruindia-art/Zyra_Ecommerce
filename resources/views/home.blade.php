@@ -660,6 +660,9 @@
                 </div>
                 <a href="{{ route('shop') }}" class="festive-section-link">ALL CRAFTS</a>
             </div>
+            @if(config('theme.christmas_enabled'))
+                @include('components.christmas-snowman')
+            @endif
 
             <div class="festive-cat-strip">
                 <!-- Kurtis -->

@@ -7,7 +7,16 @@
         </button>
 
         <div class="zyra-promo-track" id="zyraPromoTrack">
-            <span class="zyra-promo-msg active">
+            @if(config('theme.christmas_enabled'))
+                <span class="zyra-promo-msg active">
+                    <span class="zyra-promo-sparkle">🎄</span> <strong>CHRISTMAS SPECIAL</strong>
+                    <span class="zyra-divider">|</span>
+                    <span>Festive Styles &amp; Free Gift Wrapping</span>
+                    <span class="zyra-promo-tag zyra-xmas-tag">HOLIDAY EDIT</span>
+                </span>
+            @endif
+
+            <span class="zyra-promo-msg {{ config('theme.christmas_enabled') ? '' : 'active' }}">
                 <span class="zyra-promo-sparkle">✨</span> <strong>FESTIVE SPECIAL</strong>
                 <span class="zyra-divider">|</span>
                 <span>Buy ₹5,000 &amp; Get a ₹500 Coupon</span>
@@ -367,6 +376,14 @@
 
             <!-- Brand Logo -->
             <a href="{{ route('home') }}" class="zyra-brand-logo">
+                @if(config('theme.christmas_enabled'))
+                    <svg class="zyra-xmas-santa-hat" viewBox="0 0 64 52" fill="none" aria-hidden="true">
+                        <path d="M12 38 C16 16, 36 6, 52 16 C44 20, 42 28, 44 38 Z" fill="#B91C1C"/>
+                        <path d="M22 18 C32 10, 44 10, 52 16 C45 18, 40 22, 36 27 Z" fill="#DC2626"/>
+                        <circle cx="54" cy="18" r="6" fill="#FFFFFF"/>
+                        <rect x="8" y="34" width="38" height="10" rx="5" fill="#FFFFFF"/>
+                    </svg>
+                @endif
                 <img src="{{ asset('images/logo/Zyra _logo.png') }}" alt="ZYRA" class="zyra-logo-image">
             </a>
 

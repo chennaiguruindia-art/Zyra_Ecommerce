@@ -1,0 +1,574 @@
+/* ==========================================================================
+   ZYRA - Grand Luxury Christmas Theme (Buyer-Side Only)
+   Palette: Royal Emerald (#112A20), Cranberry Red (#9E1B32), Champagne Gold (#D4AF37)
+   Controlled via config('theme.christmas_enabled') in layouts/app.blade.php
+   ========================================================================== */
+
+/* Global Theme Variable Overrides (Buyer Storefront Only) */
+body.zyra-christmas-theme {
+    --zyra-primary: #143628;
+    --zyra-secondary: #9E1B32;
+    --zyra-secondary-hover: #7F1D1D;
+    --zyra-secondary-light: #FDF2F4;
+    --zyra-accent-gold: #D4AF37;
+    --zyra-accent-gold-light: #FAF3E0;
+    --zyra-bg-light: #FAF6F0;
+    --zyra-bg-beige: #F3ECE0;
+    --zyra-bg-muted: #EFE5D4;
+    --zyra-border: #E5D4B7;
+    --zyra-border-subtle: #EFE3CE;
+    background-color: var(--zyra-bg-light);
+}
+
+/* Snowfall & Sparkle Canvas Overlay */
+#zyraSnowCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 9998;
+}
+
+/* Twinkling Fairy Lights Garland along top viewport edge */
+.zyra-xmas-lights {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 26px;
+    pointer-events: none;
+    z-index: 1060;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+}
+
+.zyra-xmas-lights-svg {
+    width: 100%;
+    min-width: 960px;
+    height: 26px;
+    display: block;
+}
+
+.zyra-xmas-bulb {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: zyraXmasTwinkle 2.6s ease-in-out infinite;
+}
+
+.zyra-xmas-bulb-a { animation-delay: 0s; }
+.zyra-xmas-bulb-b { animation-delay: 0.7s; }
+.zyra-xmas-bulb-c { animation-delay: 1.4s; }
+.zyra-xmas-bulb-d { animation-delay: 2.0s; }
+
+@keyframes zyraXmasTwinkle {
+    0%, 100% {
+        opacity: 0.98;
+        filter: drop-shadow(0 0 5px currentColor);
+    }
+    50% {
+        opacity: 0.5;
+        filter: drop-shadow(0 0 1px currentColor);
+    }
+}
+
+/* Grand Promo Bar (Deep Royal Emerald + Champagne Gold + Cranberry) */
+.zyra-christmas-theme .zyra-promo-bar {
+    background: linear-gradient(90deg, #0D241B 0%, #173B2D 50%, #0D241B 100%) !important;
+    color: #F8ECD4 !important;
+    border-bottom: 2px solid #D4AF37 !important;
+    padding: 8px 0;
+    box-shadow: 0 2px 10px rgba(13, 36, 27, 0.22);
+}
+
+.zyra-christmas-theme .zyra-promo-msg strong {
+    color: #F7D060;
+    letter-spacing: 0.04em;
+}
+
+.zyra-christmas-theme .zyra-promo-arrow {
+    color: #F7D060 !important;
+}
+
+.zyra-christmas-theme .zyra-promo-tag {
+    background-color: rgba(212, 175, 55, 0.2);
+    color: #FCE8B2;
+    border: 1px solid rgba(212, 175, 55, 0.55);
+}
+
+.zyra-christmas-theme .zyra-promo-tag.zyra-xmas-tag,
+.zyra-christmas-theme .zyra-promo-tag.zyra-tag-link {
+    background-color: #9E1B32 !important;
+    color: #ffffff !important;
+    border-color: #D4AF37 !important;
+}
+
+/* Header & Category Navigation */
+.zyra-christmas-theme .zyra-header {
+    background-color: #FCF9F4 !important;
+    border-bottom: 1px solid #E5D4B7 !important;
+}
+
+.zyra-christmas-theme .zyra-header .zyra-brand-logo {
+    position: relative;
+}
+
+/* Cleanly positioned Santa Hat above/right of the ZYRA wordmark */
+.zyra-xmas-santa-hat {
+    position: absolute;
+    top: -12px;
+    right: -10px;
+    width: 34px;
+    height: 28px;
+    pointer-events: none;
+    z-index: 3;
+    transform: rotate(16deg);
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+}
+
+.zyra-christmas-theme .zyra-search-pill input {
+    background: #FFFFFF !important;
+    border: 1px solid #DFCCA8 !important;
+    box-shadow: inset 0 1px 2px rgba(20, 54, 40, 0.04);
+}
+
+.zyra-christmas-theme .zyra-search-pill input:focus {
+    border-color: #143628 !important;
+    box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.2);
+}
+
+.zyra-christmas-theme .zyra-header-icons .zyra-badge-count {
+    background: #9E1B32 !important;
+    color: #ffffff !important;
+    border: 1px solid #F7D060;
+}
+
+.zyra-christmas-theme .zyra-catnav {
+    background-color: #F7F1E6 !important;
+    border-top: 1px solid #E8D9BE !important;
+    border-bottom: 1px solid #E5D4B7;
+}
+
+.zyra-christmas-theme .zyra-catnav-inner a {
+    color: #1A2F26;
+}
+
+.zyra-christmas-theme .zyra-catnav-inner a:hover,
+.zyra-christmas-theme .zyra-catnav-inner a.cat-active {
+    color: #9E1B32 !important;
+    border-bottom-color: #9E1B32 !important;
+}
+
+.zyra-christmas-theme .zyra-catnav-inner a.cat-hot {
+    background: linear-gradient(135deg, #9E1B32 0%, #7B1225 100%) !important;
+    color: #FFF9EE !important;
+    border-radius: 4px;
+    border: 1px solid rgba(212, 175, 55, 0.55);
+    box-shadow: 0 2px 6px rgba(158, 27, 50, 0.22);
+}
+
+/* Filter Cards, Product Cards & Buttons */
+.zyra-christmas-theme .zyra-filter-card {
+    background: #FFFFFF;
+    border: 1px solid #E5D4B7;
+    box-shadow: 0 4px 16px rgba(20, 54, 40, 0.05);
+}
+
+.zyra-christmas-theme .zyra-product-card {
+    background: #FFFFFF;
+    border: 1px solid #EAE0CE;
+    transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
+}
+
+.zyra-christmas-theme .zyra-product-card:hover {
+    border-color: #D4AF37;
+    box-shadow: 0 10px 26px rgba(20, 54, 40, 0.1);
+}
+
+.zyra-christmas-theme .btn-zyra-primary,
+.zyra-christmas-theme .btn-dark {
+    background-color: #143628 !important;
+    border-color: #143628 !important;
+    color: #FFFDF8 !important;
+}
+
+.zyra-christmas-theme .btn-zyra-primary:hover,
+.zyra-christmas-theme .btn-dark:hover {
+    background-color: #0D241B !important;
+    border-color: #D4AF37 !important;
+}
+
+.zyra-christmas-theme .zyra-discount-tag,
+.zyra-christmas-theme .badge.bg-danger {
+    background-color: #9E1B32 !important;
+}
+
+/* Keep headings inside .text-white containers readable */
+.zyra-christmas-theme .text-white h1,
+.zyra-christmas-theme .text-white h2,
+.zyra-christmas-theme .text-white h3,
+.zyra-christmas-theme .text-white h4,
+.zyra-christmas-theme .text-white h5,
+.zyra-christmas-theme .text-white h6 {
+    color: #ffffff;
+}
+
+/* Floating Interactive Gift Box Button (Bottom-Left) */
+.zyra-xmas-gift-btn {
+    position: fixed;
+    left: 20px;
+    bottom: 22px;
+    z-index: 1055;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    border: 2px solid #D4AF37;
+    background: linear-gradient(145deg, #143628 0%, #0D2219 100%);
+    box-shadow: 0 8px 24px rgba(13, 34, 25, 0.35), 0 0 0 4px rgba(212, 175, 55, 0.16);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    animation: zyraGiftFloat 3s ease-in-out infinite;
+}
+
+.zyra-xmas-gift-btn:hover {
+    transform: translateY(-4px) scale(1.06);
+    box-shadow: 0 12px 28px rgba(13, 34, 25, 0.45), 0 0 0 6px rgba(212, 175, 55, 0.26);
+}
+
+.zyra-xmas-gift-btn svg {
+    width: 34px;
+    height: 34px;
+    display: block;
+}
+
+@keyframes zyraGiftFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+}
+
+/* Festive Greeting Popup Modal */
+.zyra-xmas-gift-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1070;
+    background: rgba(10, 24, 18, 0.62);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+}
+
+.zyra-xmas-gift-backdrop.is-open {
+    display: flex;
+    animation: zyraGiftFadeIn 0.25s ease-out;
+}
+
+.zyra-xmas-gift-card {
+    position: relative;
+    width: 100%;
+    max-width: 400px;
+    background: linear-gradient(160deg, #143628 0%, #0D2219 100%);
+    color: #FFFDF8;
+    border: 2px solid #D4AF37;
+    border-radius: 20px;
+    padding: 2rem 1.75rem 1.75rem;
+    text-align: center;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42);
+    animation: zyraGiftPopIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.zyra-xmas-gift-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid rgba(212, 175, 55, 0.4);
+    background: rgba(255, 255, 255, 0.08);
+    color: #FCE8B2;
+    font-size: 1.15rem;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.zyra-xmas-gift-close:hover {
+    background: #9E1B32;
+    color: #ffffff;
+}
+
+.zyra-xmas-gift-emoji {
+    font-size: 2.6rem;
+    line-height: 1.1;
+    margin-bottom: 0.6rem;
+}
+
+.zyra-xmas-gift-title {
+    font-family: var(--zyra-font-heading, Georgia, serif);
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: #F7D060 !important;
+    margin-bottom: 0.5rem;
+}
+
+.zyra-xmas-gift-text {
+    font-size: 0.92rem;
+    color: rgba(255, 253, 248, 0.9);
+    line-height: 1.55;
+    margin-bottom: 1.25rem;
+}
+
+.zyra-xmas-gift-cta {
+    display: inline-block;
+    background: linear-gradient(135deg, #9E1B32 0%, #7B1225 100%);
+    color: #FFFDF8;
+    border: 1px solid #D4AF37;
+    border-radius: 999px;
+    padding: 0.55rem 1.5rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+}
+
+.zyra-xmas-gift-cta:hover {
+    background: #7F1D1D;
+    color: #ffffff;
+}
+
+@keyframes zyraGiftFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes zyraGiftPopIn {
+    from { opacity: 0; transform: scale(0.88) translateY(10px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@media (max-width: 767.98px) {
+    .zyra-xmas-gift-btn {
+        left: 14px;
+        bottom: 18px;
+        width: 52px;
+        height: 52px;
+    }
+
+    .zyra-xmas-gift-btn svg {
+        width: 28px;
+        height: 28px;
+    }
+
+    .zyra-xmas-snowman {
+        right: 4px;
+        top: 38px;
+        width: 58px;
+        height: 74px;
+    }
+}
+
+/* 3D/4D Animated Waving Snowman (Anchored below ALL CRAFTS) */
+.zyra-christmas-theme .festive-categories {
+    position: relative;
+}
+
+.zyra-xmas-snowman {
+    position: absolute;
+    right: 6px;
+    top: 44px;
+    width: 92px;
+    height: 116px;
+    z-index: 4;
+    pointer-events: none;
+    perspective: 400px;
+    filter: drop-shadow(0 8px 16px rgba(13, 34, 25, 0.22));
+}
+
+.zyra-snowman-rig {
+    width: 100%;
+    height: 100%;
+    transform-origin: bottom center;
+    transform-style: preserve-3d;
+    animation: zyraSnowmanDance 3.4s ease-in-out infinite;
+}
+
+.zyra-snowman-shadow {
+    transform-origin: center;
+    animation: zyraSnowmanShadow 3.4s ease-in-out infinite;
+}
+
+.zyra-snowman-head {
+    transform-origin: 50px 44px;
+    animation: zyraSnowmanHeadBob 3.4s ease-in-out infinite;
+}
+
+.zyra-snowman-arm-wave {
+    transform-origin: 68px 63px;
+    animation: zyraSnowmanWave 1.4s ease-in-out infinite;
+}
+
+.zyra-snowman-scarf-tail {
+    transform-origin: 60px 54px;
+    animation: zyraSnowmanScarf 2.2s ease-in-out infinite;
+}
+
+.zyra-snowman-eye {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: zyraSnowmanBlink 4.2s ease-in-out infinite;
+}
+
+@keyframes zyraSnowmanDance {
+    0%, 100% {
+        transform: translateY(0) rotateZ(-2deg) rotateY(-8deg) scale(1);
+    }
+    25% {
+        transform: translateY(-6px) rotateZ(2deg) rotateY(8deg) scale(1.02);
+    }
+    50% {
+        transform: translateY(-2px) rotateZ(0deg) rotateY(0deg) scale(1);
+    }
+    75% {
+        transform: translateY(-7px) rotateZ(-2.5deg) rotateY(10deg) scale(1.02);
+    }
+}
+
+@keyframes zyraSnowmanShadow {
+    0%, 100% { transform: scaleX(1); opacity: 0.28; }
+    25%, 75% { transform: scaleX(0.84); opacity: 0.18; }
+    50% { transform: scaleX(0.96); opacity: 0.24; }
+}
+
+@keyframes zyraSnowmanHeadBob {
+    0%, 100% { transform: rotate(-3deg); }
+    50% { transform: rotate(4deg); }
+}
+
+@keyframes zyraSnowmanWave {
+    0%, 100% { transform: rotate(-8deg); }
+    50% { transform: rotate(-36deg); }
+}
+
+@keyframes zyraSnowmanScarf {
+    0%, 100% { transform: rotate(0deg) skewY(0deg); }
+    50% { transform: rotate(9deg) skewY(4deg); }
+}
+
+@keyframes zyraSnowmanBlink {
+    0%, 92%, 100% { transform: scaleY(1); }
+    96% { transform: scaleY(0.1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .zyra-snowman-rig,
+    .zyra-snowman-shadow,
+    .zyra-snowman-head,
+    .zyra-snowman-arm-wave,
+    .zyra-snowman-scarf-tail,
+    .zyra-snowman-eye {
+        animation: none !important;
+    }
+}
+
+/* Grand Royal Pine Footer (Preserves desktop & mobile footer layout) */
+.zyra-christmas-theme .zyra-footer {
+    background: linear-gradient(180deg, #133125 0%, #0D2219 100%) !important;
+    border-top: 2px solid #D4AF37;
+    position: relative;
+}
+
+.zyra-christmas-theme .zyra-footer::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: repeating-linear-gradient(
+        90deg,
+        #9E1B32 0 18px,
+        #D4AF37 18px 30px,
+        #1B4332 30px 48px,
+        #D4AF37 48px 60px
+    );
+    opacity: 0.9;
+    pointer-events: none;
+}
+
+.zyra-christmas-theme .zyra-footer-title::after {
+    background-color: #D4AF37;
+}
+
+.zyra-christmas-theme .zyra-social-links a {
+    background-color: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(212, 175, 55, 0.35);
+}
+
+.zyra-christmas-theme .zyra-social-links a:hover {
+    background-color: #9E1B32;
+    border-color: #D4AF37;
+    color: #ffffff;
+}
+
+.zyra-christmas-theme .zyra-footer .newsletter-form .btn {
+    background-color: #9E1B32;
+    border-color: #9E1B32;
+    color: #ffffff;
+}
+
+.zyra-christmas-theme .zyra-footer .newsletter-form .btn:hover {
+    background-color: #7F1D1D;
+    border-color: #D4AF37;
+}
+
+.zyra-christmas-theme .zyra-footer-bottom {
+    border-top-color: rgba(212, 175, 55, 0.25);
+}
+
+/* Mobile Adjustments */
+@media (max-width: 767.98px) {
+    .zyra-xmas-lights {
+        height: 20px;
+    }
+
+    .zyra-xmas-lights-svg {
+        height: 20px;
+        min-width: 640px;
+    }
+
+    .zyra-xmas-santa-hat {
+        top: 2px;
+        right: 12px;
+        width: 24px;
+        height: 20px;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .zyra-xmas-santa-hat {
+        top: 6px;
+        right: 8px;
+        width: 22px;
+        height: 18px;
+    }
+}
+
+/* Respect Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+    #zyraSnowCanvas {
+        display: none !important;
+    }
+
+    .zyra-xmas-bulb {
+        animation: none !important;
+    }
+}
