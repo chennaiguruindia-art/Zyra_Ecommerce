@@ -12,11 +12,11 @@
 @push('styles')
 {{-- Preload Largest Contentful Paint (LCP) Hero Banner for Instant Mobile & Desktop Render --}}
 @php
-    $heroMobileVer = @filemtime(public_path('images/banners/Banner 1-mobile.webp')) ?: 1;
-    $heroDesktopVer = @filemtime(public_path('images/banners/Banner 1.webp')) ?: 1;
+    $heroMobileVer = @filemtime(public_path('images/banners/Banner 1-mobile.jpg')) ?: 1;
+    $heroDesktopVer = @filemtime(public_path('images/banners/Banner 1.jpg')) ?: 1;
 @endphp
-<link rel="preload" as="image" href="{{ asset('images/banners/' . rawurlencode('Banner 1-mobile.webp')) }}?v={{ $heroMobileVer }}" type="image/webp" media="(max-width: 768px)" fetchpriority="high">
-<link rel="preload" as="image" href="{{ asset('images/banners/' . rawurlencode('Banner 1.webp')) }}?v={{ $heroDesktopVer }}" type="image/webp" media="(min-width: 769px)" fetchpriority="high">
+<link rel="preload" as="image" href="{{ asset('images/banners/' . rawurlencode('Banner 1-mobile.jpg')) }}?v={{ $heroMobileVer }}" type="image/jpeg" media="(max-width: 768px)" fetchpriority="high">
+<link rel="preload" as="image" href="{{ asset('images/banners/' . rawurlencode('Banner 1.jpg')) }}?v={{ $heroDesktopVer }}" type="image/jpeg" media="(min-width: 769px)" fetchpriority="high">
 
 <style>
 /* ==========================================================================
@@ -544,20 +544,23 @@
         $bannerFiles = [
             [
                 'file' => 'Banner 1',
+                'format' => 'jpg',
+                'title' => 'Christmas Special Offer - Get ₹100 Off',
+                'subtitle' => 'Shop now and enjoy a special Christmas offer',
+                'link' => route('shop'),
+            ],
+            [
+                'file' => 'Banner 2',
+                'format' => 'jpg',
                 'title' => 'Yellow Friday Sale - Six Weeks of Exciting Offers',
                 'subtitle' => 'Extra 10% Off already live on our website (27 Nov 2026 - 01 Jan 2027)',
                 'link' => route('shop'),
             ],
             [
-                'file' => 'Banner 2',
-                'title' => 'Yellow Friday Sale - Buy 2 or More Kurtis & Get a Short Kurti @ ₹500',
-                'subtitle' => 'Special Yellow Friday offer on handcrafted kurtis',
-                'link' => route('pages.kurtis'),
-            ],
-            [
                 'file' => 'Banner 3',
-                'title' => 'Surprise Gifts With Every Purchase',
-                'subtitle' => 'Shop now & get a surprise gift with every ZYRA order',
+                'format' => 'jpg',
+                'title' => 'New Year Surprise Gifts With Every Purchase',
+                'subtitle' => 'Celebrate the New Year with a surprise gift on every ZYRA order',
                 'link' => route('shop'),
             ],
             [
@@ -568,7 +571,8 @@
             ],
             [
                 'file' => 'Banner 5',
-                'title' => 'First Website Order? Get ₹100 Off',
+                'format' => 'jpg',
+                'title' => 'Happy New Year 2027 - First Website Order? Get ₹100 Off',
                 'subtitle' => 'Special welcome offer on your first order with code FIRSTORDER',
                 'link' => route('shop'),
             ],
@@ -592,12 +596,14 @@
                 </div>
             @endif
 
-            <!-- Carousel Slides (Responsive WebP + PNG Fallback) -->
+            <!-- Carousel Slides (Responsive optimized images + PNG fallback) -->
             <div class="carousel-inner">
                 @foreach($bannerFiles as $idx => $b)
                     @php
-                        $mobFile = $b['file'] . '-mobile.webp';
-                        $deskFile = $b['file'] . '.webp';
+                        $format = $b['format'] ?? 'webp';
+                        $mimeType = $format === 'jpg' ? 'image/jpeg' : 'image/webp';
+                        $mobFile = $b['file'] . '-mobile.' . $format;
+                        $deskFile = $b['file'] . '.' . $format;
                         $pngFile = $b['file'] . '.png';
                         $mobVer = @filemtime(public_path('images/banners/' . $mobFile)) ?: 1;
                         $deskVer = @filemtime(public_path('images/banners/' . $deskFile)) ?: 1;
@@ -606,8 +612,8 @@
                     <div class="carousel-item {{ $idx === 0 ? 'active' : '' }} festive-carousel-slide">
                         <a href="{{ $b['link'] }}" class="d-block text-decoration-none" title="{{ $b['title'] }}">
                             <picture>
-                                <source media="(max-width: 768px)" type="image/webp" srcset="{{ asset('images/banners/' . rawurlencode($mobFile)) }}?v={{ $mobVer }}">
-                                <source type="image/webp" srcset="{{ asset('images/banners/' . rawurlencode($deskFile)) }}?v={{ $deskVer }}">
+                                <source media="(max-width: 768px)" type="{{ $mimeType }}" srcset="{{ asset('images/banners/' . rawurlencode($mobFile)) }}?v={{ $mobVer }}">
+                                <source type="{{ $mimeType }}" srcset="{{ asset('images/banners/' . rawurlencode($deskFile)) }}?v={{ $deskVer }}">
                                 <img src="{{ asset('images/banners/' . rawurlencode($pngFile)) }}?v={{ $pngVer }}" 
                                      alt="{{ $b['title'] }} - {{ $b['subtitle'] }}" 
                                      class="festive-hero-img w-100" 

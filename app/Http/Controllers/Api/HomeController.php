@@ -115,24 +115,27 @@ class HomeController extends Controller
             [
                 'id' => 1,
                 'file' => 'Banner 1',
-                'title' => 'Yellow Friday Sale - Six Weeks of Exciting Offers',
-                'subtitle' => 'Extra 10% Off already live on our website (27 Nov 2026 - 01 Jan 2027)',
+                'format' => 'jpg',
+                'title' => 'Christmas Special Offer - Get ₹100 Off',
+                'subtitle' => 'Shop now and enjoy a special Christmas offer',
                 'link' => '/shop',
                 'button_text' => 'Shop Now',
             ],
             [
                 'id' => 2,
                 'file' => 'Banner 2',
-                'title' => 'Yellow Friday Sale - Buy 2 or More Kurtis & Get a Short Kurti @ ₹500',
-                'subtitle' => 'Special Yellow Friday offer on handcrafted kurtis',
-                'link' => '/kurtis',
-                'button_text' => 'Shop Kurtis',
+                'format' => 'jpg',
+                'title' => 'Yellow Friday Sale - Six Weeks of Exciting Offers',
+                'subtitle' => 'Extra 10% Off already live on our website (27 Nov 2026 - 01 Jan 2027)',
+                'link' => '/shop',
+                'button_text' => 'Shop Now',
             ],
             [
                 'id' => 3,
                 'file' => 'Banner 3',
-                'title' => 'Surprise Gifts With Every Purchase',
-                'subtitle' => 'Shop now & get a surprise gift with every ZYRA order',
+                'format' => 'jpg',
+                'title' => 'New Year Surprise Gifts With Every Purchase',
+                'subtitle' => 'Celebrate the New Year with a surprise gift on every ZYRA order',
                 'link' => '/shop',
                 'button_text' => 'Shop Now',
             ],
@@ -147,7 +150,8 @@ class HomeController extends Controller
             [
                 'id' => 5,
                 'file' => 'Banner 5',
-                'title' => 'First Website Order? Get ₹100 Off',
+                'format' => 'jpg',
+                'title' => 'Happy New Year 2027 - First Website Order? Get ₹100 Off',
                 'subtitle' => 'Special welcome offer on your first order with code FIRSTORDER',
                 'link' => '/shop',
                 'button_text' => 'Shop Now',
@@ -156,12 +160,13 @@ class HomeController extends Controller
 
         $slides = [];
         foreach ($defs as $def) {
-            $deskWebp = $def['file'] . '.webp';
-            $mobWebp = $def['file'] . '-mobile.webp';
+            $format = $def['format'] ?? 'webp';
+            $deskImage = $def['file'] . '.' . $format;
+            $mobImage = $def['file'] . '-mobile.' . $format;
             $png = $def['file'] . '.png';
 
-            $deskPath = public_path('images/banners/' . $deskWebp);
-            $mobPath = public_path('images/banners/' . $mobWebp);
+            $deskPath = public_path('images/banners/' . $deskImage);
+            $mobPath = public_path('images/banners/' . $mobImage);
             $pngPath = public_path('images/banners/' . $png);
 
             if (!file_exists($deskPath) && !file_exists($pngPath)) {
@@ -176,8 +181,8 @@ class HomeController extends Controller
                 'position' => 'hero',
                 'title' => $def['title'],
                 'subtitle' => $def['subtitle'],
-                'image' => asset('images/banners/' . rawurlencode(file_exists($deskPath) ? $deskWebp : $png)) . '?v=' . $ver,
-                'mobile_image' => asset('images/banners/' . rawurlencode(file_exists($mobPath) ? $mobWebp : $png)) . '?v=' . $mobVer,
+                'image' => asset('images/banners/' . rawurlencode(file_exists($deskPath) ? $deskImage : $png)) . '?v=' . $ver,
+                'mobile_image' => asset('images/banners/' . rawurlencode(file_exists($mobPath) ? $mobImage : $png)) . '?v=' . $mobVer,
                 'fallback_image' => asset('images/banners/' . rawurlencode($png)) . '?v=' . (@filemtime($pngPath) ?: $ver),
                 'link' => $def['link'],
                 'button_text' => $def['button_text'],
