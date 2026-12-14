@@ -403,7 +403,13 @@
             <!-- Right-Side Action Icons -->
             <div class="zyra-header-icons d-flex align-items-center gap-2 ms-auto">
                 @if(config('theme.christmas_enabled'))
-                    @include('components.christmas-tree')
+                    <div class="zyra-xmas-tree-wrap d-inline-flex align-items-center gap-1">
+                        @include('components.christmas-tree')
+                        <button type="button" id="zyraSnowToggleBtn" class="zyra-xmas-snow-toggle"
+                                title="Pause Snow" aria-label="Pause Snow" aria-pressed="false">
+                            <i class="bi bi-pause-fill"></i>
+                        </button>
+                    </div>
                 @endif
 
                 <!-- Wishlist Icon with Dynamic Badge -->

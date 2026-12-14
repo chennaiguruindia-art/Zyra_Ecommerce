@@ -214,12 +214,41 @@ body.zyra-christmas-theme {
     color: #ffffff;
 }
 
-/* Floating Interactive Gift Box Button (Bottom-Left) */
-.zyra-xmas-gift-btn {
+/* Floating Interactive Gift Box Wrapper + "Click Here" Label (Bottom-Left) */
+.zyra-xmas-gift-wrap {
     position: fixed;
     left: 20px;
     bottom: 22px;
     z-index: 1055;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+}
+
+.zyra-xmas-gift-label {
+    background: linear-gradient(135deg, #9E1B32 0%, #7F1D1D 100%);
+    color: #FFFDF8;
+    border: 1px solid #D4AF37;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+    pointer-events: none;
+    animation: zyraGiftLabelBounce 2.2s ease-in-out infinite;
+}
+
+@keyframes zyraGiftLabelBounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-3px); }
+}
+
+.zyra-xmas-gift-btn {
+    position: relative;
     width: 60px;
     height: 60px;
     border-radius: 50%;
@@ -233,6 +262,73 @@ body.zyra-christmas-theme {
     padding: 0;
     transition: transform 0.25s ease, box-shadow 0.25s ease;
     animation: zyraGiftFloat 3s ease-in-out infinite;
+}
+
+/* Snow Play/Pause Button near Header Christmas Tree */
+.zyra-xmas-snow-toggle {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1px solid #D4AF37;
+    background: #143628;
+    color: #F7D060;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.78rem;
+    line-height: 1;
+    padding: 0;
+    cursor: pointer;
+    flex: 0 0 auto;
+    transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.zyra-xmas-snow-toggle:hover {
+    transform: scale(1.1);
+    background: #9E1B32;
+    color: #ffffff;
+}
+
+.zyra-xmas-snow-toggle.is-paused {
+    background: #9E1B32;
+    color: #FFFDF8;
+}
+
+#zyraBurstCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.zyra-xmas-gift-backdrop {
+    perspective: 900px;
+}
+
+.zyra-xmas-gift-card {
+    z-index: 2;
+    transform-style: preserve-3d;
+}
+
+.zyra-xmas-gift-card.zyra-3d-burst {
+    animation: zyraGift3DBurst 0.65s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes zyraGift3DBurst {
+    0% {
+        opacity: 0;
+        transform: scale(0.35) rotateX(-38deg) rotateY(28deg) translateY(30px);
+    }
+    55% {
+        opacity: 1;
+        transform: scale(1.06) rotateX(6deg) rotateY(-6deg) translateY(-4px);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1) rotateX(0deg) rotateY(0deg) translateY(0);
+    }
 }
 
 .zyra-xmas-gift-btn:hover {
@@ -256,8 +352,8 @@ body.zyra-christmas-theme {
     position: fixed;
     inset: 0;
     z-index: 1070;
-    background: rgba(10, 24, 18, 0.62);
-    backdrop-filter: blur(4px);
+    background: rgba(7, 20, 15, 0.68);
+    backdrop-filter: blur(6px);
     display: none;
     align-items: center;
     justify-content: center;
@@ -272,15 +368,27 @@ body.zyra-christmas-theme {
 .zyra-xmas-gift-card {
     position: relative;
     width: 100%;
-    max-width: 400px;
-    background: linear-gradient(160deg, #143628 0%, #0D2219 100%);
+    max-width: 420px;
+    background:
+        radial-gradient(ellipse at 50% 0%, rgba(247, 208, 96, 0.14), transparent 48%),
+        linear-gradient(155deg, #173b2c 0%, #0d2219 75%);
     color: #FFFDF8;
-    border: 2px solid #D4AF37;
-    border-radius: 20px;
-    padding: 2rem 1.75rem 1.75rem;
+    border: 1px solid rgba(247, 208, 96, 0.8);
+    border-radius: 24px;
+    padding: 1.9rem 1.9rem 1.8rem;
     text-align: center;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.48), 0 0 34px rgba(212, 175, 55, 0.1);
     animation: zyraGiftPopIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.zyra-xmas-gift-card::before {
+    content: "A FESTIVE MOMENT";
+    display: block;
+    margin-bottom: 0.75rem;
+    color: #F7D060;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
 }
 
 .zyra-xmas-gift-close {
@@ -310,39 +418,46 @@ body.zyra-christmas-theme {
     font-size: 2.6rem;
     line-height: 1.1;
     margin-bottom: 0.6rem;
+    filter: drop-shadow(0 4px 10px rgba(247, 208, 96, 0.2));
 }
 
 .zyra-xmas-gift-title {
     font-family: var(--zyra-font-heading, Georgia, serif);
-    font-size: 1.75rem;
+    font-size: 1.8rem;
     font-weight: 700;
     color: #F7D060 !important;
-    margin-bottom: 0.5rem;
+    line-height: 1.12;
+    margin-bottom: 0.65rem;
 }
 
 .zyra-xmas-gift-text {
     font-size: 0.92rem;
     color: rgba(255, 253, 248, 0.9);
     line-height: 1.55;
-    margin-bottom: 1.25rem;
+    max-width: 34ch;
+    margin: 0 auto 1.35rem;
 }
 
 .zyra-xmas-gift-cta {
     display: inline-block;
-    background: linear-gradient(135deg, #9E1B32 0%, #7B1225 100%);
-    color: #FFFDF8;
-    border: 1px solid #D4AF37;
+    background: linear-gradient(135deg, #F7D060 0%, #D4AF37 100%);
+    color: #143628;
+    border: 1px solid rgba(255, 253, 248, 0.5);
     border-radius: 999px;
     padding: 0.55rem 1.5rem;
     font-size: 0.85rem;
-    font-weight: 600;
+    font-weight: 700;
     letter-spacing: 0.04em;
     cursor: pointer;
+    box-shadow: 0 6px 18px rgba(212, 175, 55, 0.2);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .zyra-xmas-gift-cta:hover {
-    background: #7F1D1D;
-    color: #ffffff;
+    background: linear-gradient(135deg, #FFE08A 0%, #E3BD4C 100%);
+    color: #0D2219;
+    transform: translateY(-2px);
+    box-shadow: 0 9px 22px rgba(212, 175, 55, 0.3);
 }
 
 @keyframes zyraGiftFadeIn {
@@ -356,11 +471,34 @@ body.zyra-christmas-theme {
 }
 
 @media (max-width: 767.98px) {
+    .zyra-xmas-gift-card {
+        max-width: 360px;
+        padding: 1.7rem 1.35rem 1.5rem;
+    }
+
+    .zyra-xmas-gift-title {
+        font-size: 1.55rem;
+    }
+
+    .zyra-xmas-gift-wrap {
+        left: 12px;
+        bottom: 16px;
+    }
+
+    .zyra-xmas-gift-label {
+        font-size: 0.6rem;
+        padding: 2px 7px;
+    }
+
     .zyra-xmas-gift-btn {
-        left: 14px;
-        bottom: 18px;
         width: 52px;
         height: 52px;
+    }
+
+    .zyra-xmas-snow-toggle {
+        width: 22px;
+        height: 22px;
+        font-size: 0.72rem;
     }
 
     .zyra-xmas-gift-btn svg {

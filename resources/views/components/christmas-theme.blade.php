@@ -119,27 +119,33 @@
     </div>
 </div>
 
-{{-- Floating Interactive Gift Box (Bottom-Left) --}}
-<button type="button" class="zyra-xmas-gift-btn" id="zyraXmasGiftBtn" aria-label="Open Festive Surprise Gift" title="Open Festive Gift">
-    <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
-        <!-- Box Base -->
-        <rect x="10" y="26" width="44" height="28" rx="4" fill="#B91C1C"/>
-        <!-- Box Lid -->
-        <rect x="7" y="18" width="50" height="10" rx="3" fill="#DC2626"/>
-        <!-- Vertical Gold Ribbon -->
-        <rect x="28" y="18" width="8" height="36" fill="#F7D060"/>
-        <!-- Horizontal Gold Ribbon -->
-        <rect x="10" y="36" width="44" height="6" fill="#F7D060"/>
-        <!-- Bow Loops -->
-        <path d="M32 18 C24 8, 14 10, 18 18 Z" fill="#F7D060"/>
-        <path d="M32 18 C40 8, 50 10, 46 18 Z" fill="#F7D060"/>
-        <circle cx="32" cy="17" r="3.5" fill="#D4AF37"/>
-    </svg>
-</button>
+{{-- Floating Interactive Gift Box (Bottom-Left) with "Click Here" Pill --}}
+<div class="zyra-xmas-gift-wrap">
+    <span class="zyra-xmas-gift-label" aria-hidden="true">Click Here</span>
+    <button type="button" class="zyra-xmas-gift-btn" id="zyraXmasGiftBtn"
+            data-customer-name="{{ auth()->check() ? auth()->user()->name : '' }}"
+            aria-label="Open Festive Surprise Gift" title="Open Festive Gift">
+        <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <!-- Box Base -->
+            <rect x="10" y="26" width="44" height="28" rx="4" fill="#B91C1C"/>
+            <!-- Box Lid -->
+            <rect x="7" y="18" width="50" height="10" rx="3" fill="#DC2626"/>
+            <!-- Vertical Gold Ribbon -->
+            <rect x="28" y="18" width="8" height="36" fill="#F7D060"/>
+            <!-- Horizontal Gold Ribbon -->
+            <rect x="10" y="36" width="44" height="6" fill="#F7D060"/>
+            <!-- Bow Loops -->
+            <path d="M32 18 C24 8, 14 10, 18 18 Z" fill="#F7D060"/>
+            <path d="M32 18 C40 8, 50 10, 46 18 Z" fill="#F7D060"/>
+            <circle cx="32" cy="17" r="3.5" fill="#D4AF37"/>
+        </svg>
+    </button>
+</div>
 
-{{-- Alternating Holiday Greeting Popup --}}
+{{-- Alternating 3D Burst Holiday Greeting Popup --}}
 <div class="zyra-xmas-gift-backdrop" id="zyraXmasGiftModal" role="dialog" aria-modal="true" aria-labelledby="zyraXmasGiftTitle">
-    <div class="zyra-xmas-gift-card">
+    <canvas id="zyraBurstCanvas" aria-hidden="true"></canvas>
+    <div class="zyra-xmas-gift-card" id="zyraXmasGiftCard">
         <button type="button" class="zyra-xmas-gift-close" id="zyraXmasGiftClose" aria-label="Close">&times;</button>
         <div class="zyra-xmas-gift-emoji" id="zyraXmasGiftEmoji">🎄</div>
         <h3 class="zyra-xmas-gift-title" id="zyraXmasGiftTitle">Happy Christmas!</h3>
@@ -152,37 +158,128 @@
 
 <script>
     (function () {
-        // Interactive Gift Box Popup (alternates: Happy Christmas -> Happy New Year)
-        const giftBtn = document.getElementById('zyraXmasGiftBtn');
+        function initZyraChristmas() {
+            // Interactive Gift Box Popup with 3D Burst & Customer Name (alternates: Happy Christmas -> Happy New Year)
+            const giftBtn = document.getElementById('zyraXmasGiftBtn');
         const giftModal = document.getElementById('zyraXmasGiftModal');
+        const giftCard = document.getElementById('zyraXmasGiftCard');
         const giftClose = document.getElementById('zyraXmasGiftClose');
         const giftOk = document.getElementById('zyraXmasGiftOk');
         const giftEmoji = document.getElementById('zyraXmasGiftEmoji');
         const giftTitle = document.getElementById('zyraXmasGiftTitle');
         const giftText = document.getElementById('zyraXmasGiftText');
+        const burstCanvas = document.getElementById('zyraBurstCanvas');
 
         let clickCount = 0;
+        let burstAnimId = null;
+
+        function launch3DBurst() {
+            if (!burstCanvas) return;
+            const bCtx = burstCanvas.getContext('2d');
+            if (!bCtx) return;
+
+            if (burstAnimId) {
+                cancelAnimationFrame(burstAnimId);
+                burstAnimId = null;
+            }
+
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const w = window.innerWidth;
+            const h = window.innerHeight;
+            burstCanvas.width = Math.floor(w * dpr);
+            burstCanvas.height = Math.floor(h * dpr);
+            bCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            const colors = ['#F7D060', '#EF4444', '#22C55E', '#FFFFFF', '#F59E0B', '#EC4899'];
+            const particles = [];
+            const cx = w / 2;
+            const cy = h / 2;
+
+            for (let i = 0; i < 85; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = 3 + Math.random() * 9;
+                particles.push({
+                    x: cx,
+                    y: cy,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 2.5,
+                    size: 4 + Math.random() * 6,
+                    color: colors[i % colors.length],
+                    rot: Math.random() * Math.PI * 2,
+                    rotSpeed: (Math.random() - 0.5) * 0.25,
+                    life: 1
+                });
+            }
+
+            function renderBurst() {
+                bCtx.clearRect(0, 0, w, h);
+                let alive = 0;
+
+                for (let i = 0; i < particles.length; i++) {
+                    const p = particles[i];
+                    if (p.life <= 0) continue;
+                    alive++;
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.18; // gravity
+                    p.vx *= 0.985;
+                    p.rot += p.rotSpeed;
+                    p.life -= 0.015;
+
+                    bCtx.save();
+                    bCtx.globalAlpha = Math.max(0, p.life);
+                    bCtx.translate(p.x, p.y);
+                    bCtx.rotate(p.rot);
+                    bCtx.fillStyle = p.color;
+                    bCtx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+                    bCtx.restore();
+                }
+
+                if (alive > 0 && giftModal.classList.contains('is-open')) {
+                    burstAnimId = requestAnimationFrame(renderBurst);
+                } else {
+                    bCtx.clearRect(0, 0, w, h);
+                    burstAnimId = null;
+                }
+            }
+
+            burstAnimId = requestAnimationFrame(renderBurst);
+        }
 
         function openGiftPopup() {
             if (!giftModal) return;
             clickCount += 1;
             const isNewYear = clickCount % 2 === 0;
+            const rawName = (giftBtn && giftBtn.dataset.customerName) ? giftBtn.dataset.customerName.trim() : '';
+            const customerSuffix = rawName ? ', ' + rawName : '';
 
             if (isNewYear) {
-                giftEmoji.textContent = '✨🎉';
-                giftTitle.textContent = 'Happy New Year!';
+                giftEmoji.textContent = '✨🎉🥂';
+                giftTitle.textContent = 'Happy New Year' + customerSuffix + '!';
                 giftText.textContent = 'Wishing you new beginnings, confidence, and timeless elegance in the year ahead from ZYRA.';
             } else {
-                giftEmoji.textContent = '🎄🎁';
-                giftTitle.textContent = 'Happy Christmas!';
+                giftEmoji.textContent = '🎄🎁✨';
+                giftTitle.textContent = 'Happy Christmas' + customerSuffix + '!';
                 giftText.textContent = 'Wishing you warmth, joy, and effortless festive style this Christmas from ZYRA.';
             }
 
+            // Replay 3D pop animation
+            if (giftCard) {
+                giftCard.classList.remove('zyra-3d-burst');
+                void giftCard.offsetWidth;
+                giftCard.classList.add('zyra-3d-burst');
+            }
+
             giftModal.classList.add('is-open');
+            launch3DBurst();
         }
 
         function closeGiftPopup() {
             if (giftModal) giftModal.classList.remove('is-open');
+            if (burstAnimId) {
+                cancelAnimationFrame(burstAnimId);
+                burstAnimId = null;
+            }
         }
 
         if (giftBtn) giftBtn.addEventListener('click', openGiftPopup);
@@ -197,12 +294,13 @@
             if (e.key === 'Escape') closeGiftPopup();
         });
 
-        // Snowfall & Gold Sparkles Canvas (No falling Santa caps)
+        // Snowfall & Gold Sparkles Canvas + Play/Pause Control
         if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
             return;
         }
 
         const canvas = document.getElementById('zyraSnowCanvas');
+        const snowToggleBtn = document.getElementById('zyraSnowToggleBtn');
         if (!canvas) return;
         const ctx = canvas.getContext('2d');
         if (!ctx) return;
@@ -211,6 +309,30 @@
         let height = 0;
         let flakes = [];
         let animId = null;
+        let isSnowPaused = false;
+
+        try {
+            isSnowPaused = localStorage.getItem('zyra_snow_paused') === '1';
+        } catch (err) {}
+
+        function updateToggleUI() {
+            const btn = document.getElementById('zyraSnowToggleBtn');
+            if (!btn) return;
+            const icon = btn.querySelector('i');
+            if (isSnowPaused) {
+                if (icon) icon.className = 'bi bi-play-fill';
+                btn.title = 'Play Snow';
+                btn.setAttribute('aria-label', 'Play Snow');
+                btn.setAttribute('aria-pressed', 'true');
+                btn.classList.add('is-paused');
+            } else {
+                if (icon) icon.className = 'bi bi-pause-fill';
+                btn.title = 'Pause Snow';
+                btn.setAttribute('aria-label', 'Pause Snow');
+                btn.setAttribute('aria-pressed', 'false');
+                btn.classList.remove('is-paused');
+            }
+        }
 
         function targetFlakeCount() {
             return window.innerWidth < 768 ? 26 : 52;
@@ -301,25 +423,57 @@
         }
 
         function start() {
-            if (!animId && !document.hidden) {
+            canvas.style.display = 'block';
+            if (!isSnowPaused && !animId && !document.hidden) {
                 animId = requestAnimationFrame(tick);
             }
         }
 
-        function stop() {
+        function stop(clearCanvas) {
             if (animId) {
                 cancelAnimationFrame(animId);
                 animId = null;
             }
+            if (clearCanvas) {
+                ctx.clearRect(0, 0, width, height);
+                canvas.style.display = 'none';
+            }
         }
 
+        updateToggleUI();
         resize();
-        start();
+        if (isSnowPaused) {
+            stop(true);
+        } else {
+            start();
+        }
+
+        if (snowToggleBtn) {
+            snowToggleBtn.addEventListener('click', function () {
+                isSnowPaused = !isSnowPaused;
+                try {
+                    localStorage.setItem('zyra_snow_paused', isSnowPaused ? '1' : '0');
+                } catch (err) {}
+                updateToggleUI();
+                if (isSnowPaused) {
+                    stop(true);
+                } else {
+                    start();
+                }
+            });
+        }
 
         window.addEventListener('resize', resize, { passive: true });
         document.addEventListener('visibilitychange', function () {
-            if (document.hidden) stop();
-            else start();
+            if (document.hidden) stop(false);
+            else if (!isSnowPaused) start();
         });
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initZyraChristmas);
+        } else {
+            initZyraChristmas();
+        }
     })();
 </script>
