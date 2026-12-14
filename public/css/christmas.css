@@ -481,18 +481,19 @@ body.zyra-christmas-theme {
     }
 
     .zyra-xmas-gift-wrap {
-        left: 12px;
-        bottom: 16px;
+        left: 10px;
+        bottom: 10px;
+        gap: 3px;
     }
 
     .zyra-xmas-gift-label {
-        font-size: 0.6rem;
-        padding: 2px 7px;
+        font-size: 0.52rem;
+        padding: 1px 6px;
     }
 
     .zyra-xmas-gift-btn {
-        width: 52px;
-        height: 52px;
+        width: 42px;
+        height: 42px;
     }
 
     .zyra-xmas-snow-toggle {
@@ -502,15 +503,45 @@ body.zyra-christmas-theme {
     }
 
     .zyra-xmas-gift-btn svg {
-        width: 28px;
-        height: 28px;
+        width: 22px;
+        height: 22px;
     }
 
-    .zyra-xmas-snowman {
-        right: 4px;
-        top: 38px;
-        width: 58px;
-        height: 74px;
+    /* Center mobile logo vertically in line with hamburger and shift slightly left away from right icons */
+    .zyra-xmas-tree {
+        display: none !important;
+    }
+
+    .zyra-christmas-theme .zyra-header .zyra-brand-logo {
+        left: 41%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        height: 64px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+
+    .zyra-christmas-theme .zyra-header .zyra-logo-image {
+        width: 132px;
+        height: 132px;
+        transform: translateY(0);
+        margin-top: 0;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .zyra-christmas-theme .zyra-header .zyra-brand-logo {
+        left: 39%;
+        height: 58px;
+    }
+
+    .zyra-christmas-theme .zyra-header .zyra-logo-image {
+        width: 120px;
+        height: 120px;
+        transform: translateY(0);
+        margin-top: 0;
     }
 }
 
@@ -716,24 +747,20 @@ body.zyra-christmas-theme {
 
 @media (max-width: 767.98px) {
     .zyra-xmas-sleigh-stage {
-        top: 64px;
-        height: 80px;
+        top: 144px;
+        height: 54px;
     }
 
     .zyra-xmas-sleigh-flight {
-        width: 175px;
-        left: -210px;
+        width: 145px;
+        left: -180px;
     }
 
-    .zyra-xmas-tree {
-        width: 28px;
-        margin-right: 0;
-    }
-}
-
-@media (max-width: 575.98px) {
-    .zyra-xmas-tree {
-        width: 24px;
+    .zyra-xmas-snowman {
+        right: 4px;
+        top: 38px;
+        width: 58px;
+        height: 74px;
     }
 }
 
@@ -868,19 +895,19 @@ body.zyra-christmas-theme {
     }
 
     .zyra-xmas-santa-hat {
-        top: 2px;
-        right: 12px;
-        width: 24px;
-        height: 20px;
+        top: 4px;
+        right: 8px;
+        width: 21px;
+        height: 17px;
     }
 }
 
 @media (max-width: 575.98px) {
     .zyra-xmas-santa-hat {
-        top: 6px;
-        right: 8px;
-        width: 22px;
-        height: 18px;
+        top: 4px;
+        right: 6px;
+        width: 19px;
+        height: 16px;
     }
 }
 
