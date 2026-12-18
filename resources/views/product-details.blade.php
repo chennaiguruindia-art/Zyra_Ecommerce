@@ -431,29 +431,29 @@
                 <div class="tab-content">
                     <div class="tab-pane fade show active" id="scKurti" role="tabpanel" aria-labelledby="sc-kurti-tab">
                         <table class="table zyra-sc-table text-center align-middle">
-                            <thead><tr><th>Size</th><th>Chest</th><th>Waist</th><th>Hip</th></tr></thead>
+                            <thead><tr><th>Size</th><th>Chest</th><th>Waist</th><th>Hip</th><th>Shoulder</th></tr></thead>
                             <tbody>
-                                <tr><td>XXS</td><td>32</td><td>28</td><td>35</td></tr>
-                                <tr><td>XS</td><td>34</td><td>30</td><td>37</td></tr>
-                                <tr><td>S</td><td>36</td><td>32</td><td>39</td></tr>
-                                <tr><td>M</td><td>38</td><td>34</td><td>41</td></tr>
-                                <tr><td>L</td><td>40</td><td>36</td><td>43</td></tr>
-                                <tr><td>XL</td><td>42</td><td>38</td><td>45</td></tr>
-                                <tr><td>XXL</td><td>44</td><td>40</td><td>47</td></tr>
+                                <tr><td>XXS</td><td>32</td><td>28</td><td>35</td><td>13</td></tr>
+                                <tr><td>XS</td><td>34</td><td>30</td><td>37</td><td>13.5</td></tr>
+                                <tr><td>S</td><td>36</td><td>32</td><td>39</td><td>14</td></tr>
+                                <tr><td>M</td><td>38</td><td>34</td><td>41</td><td>14.5</td></tr>
+                                <tr><td>L</td><td>40</td><td>36</td><td>43</td><td>15</td></tr>
+                                <tr><td>XL</td><td>42</td><td>38</td><td>45</td><td>15.5</td></tr>
+                                <tr><td>XXL</td><td>44</td><td>40</td><td>47</td><td>16</td></tr>
                             </tbody>
                         </table>
                     </div>
                     <div class="tab-pane fade" id="scPant" role="tabpanel" aria-labelledby="sc-pant-tab">
                         <table class="table zyra-sc-table text-center align-middle">
-                            <thead><tr><th>Size</th><th>Length</th><th>Waist</th><th>Ankle</th></tr></thead>
+                            <thead><tr><th>Size</th><th>Length</th><th>Waist</th><th>Ankle</th><th>Bottom Hip</th></tr></thead>
                             <tbody>
-                                <tr><td>XXS</td><td>35½</td><td>23</td><td>10</td></tr>
-                                <tr><td>XS</td><td>36</td><td>24</td><td>10</td></tr>
-                                <tr><td>S</td><td>36</td><td>26</td><td>11</td></tr>
-                                <tr><td>M</td><td>37</td><td>28</td><td>12</td></tr>
-                                <tr><td>L</td><td>37½</td><td>29</td><td>12</td></tr>
-                                <tr><td>XL</td><td>37½</td><td>29</td><td>12</td></tr>
-                                <tr><td>XXL</td><td>38</td><td>31</td><td>13</td></tr>
+                                <tr><td>XXS</td><td>35½</td><td>23</td><td>10</td><td>33</td></tr>
+                                <tr><td>XS</td><td>36</td><td>24</td><td>10</td><td>35</td></tr>
+                                <tr><td>S</td><td>36</td><td>26</td><td>11</td><td>37</td></tr>
+                                <tr><td>M</td><td>37</td><td>28</td><td>12</td><td>39</td></tr>
+                                <tr><td>L</td><td>37½</td><td>29</td><td>12</td><td>41</td></tr>
+                                <tr><td>XL</td><td>37½</td><td>29</td><td>12</td><td>43</td></tr>
+                                <tr><td>XXL</td><td>38</td><td>31</td><td>13</td><td>45</td></tr>
                             </tbody>
                         </table>
                     </div>
