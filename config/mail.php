@@ -126,4 +126,6 @@ return [
         'name' => env('MAIL_FROM_NAME', 'ZYRA Lifestyle'),
     ],
 
+    'admin_order_email' => env('ADMIN_ORDER_EMAIL', env('SELLER_EMAIL', env('MAIL_FROM_ADDRESS', 'order@shopwithzyra.in'))),
+
 ];

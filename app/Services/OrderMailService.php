@@ -123,7 +123,7 @@ class OrderMailService
      * Resolve all seller recipient emails.
      *
      * Priority:
-     * 1. env('ADMIN_ORDER_EMAIL') or env('SELLER_EMAIL')
+     * 1. config('mail.admin_order_email') (from ADMIN_ORDER_EMAIL / SELLER_EMAIL env)
      * 2. Active users with role 'seller' in database
      * 3. config('mail.from.address')
      *
@@ -133,7 +133,7 @@ class OrderMailService
     {
         $emails = [];
 
-        $configured = env('ADMIN_ORDER_EMAIL') ?: env('SELLER_EMAIL');
+        $configured = config('mail.admin_order_email');
         if ($configured) {
             foreach (explode(',', (string) $configured) as $e) {
                 $trimmed = trim($e);

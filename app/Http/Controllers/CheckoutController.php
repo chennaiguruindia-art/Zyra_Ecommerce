@@ -477,7 +477,7 @@ class CheckoutController extends Controller
      */
     protected function createDatabaseOrder(array $data, array $razorpay = [], ?string $notes = null): Order
     {
-        return DB::transaction(function () use ($data, $razorpay, $notes) {
+        $order = DB::transaction(function () use ($data, $razorpay, $notes) {
             $cartItems = array_values(session()->get('cart', []));
             if (empty($cartItems) && !empty($data['items'])) {
                 (new CartController())->replaceCartFromItems($data['items']);
