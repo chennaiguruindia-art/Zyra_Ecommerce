@@ -16,7 +16,7 @@
         <h1 class="h3 fw-bold mb-1" id="orderQueueHeaderTitle">Order Fulfillment Hub</h1>
         <p class="text-muted mb-0">Manage complete order fulfillment: verify delivery addresses, start packing items, and dispatch with courier tracking.</p>
     </div>
-    <div class="d-flex align-items-center gap-2">
+    <div class="d-flex flex-wrap align-items-center gap-2">
         <!-- View Mode Switcher -->
         <div class="btn-group" role="group" aria-label="View Mode">
             <button type="button" class="view-mode-btn active" id="btnNewViewCards" onclick="ZyraSeller.switchNewOrdersView('cards')" title="Spacious Cards View">
@@ -34,11 +34,11 @@
 
 <!-- Fulfillment Stage Metric Cards -->
 <div class="row g-3 mb-4">
-    <div class="col-md-4 col-sm-6">
+    <div class="col-12 col-md-4">
         <div class="seller-stat-card cursor-pointer" onclick="ZyraSeller.setOrderStage('pending')" role="button" title="View New Received Orders">
             <div class="seller-stat-icon bg-primary-soft text-primary"><i class="bi bi-inbox"></i></div>
             <div class="flex-grow-1">
-                <div class="d-flex align-items-center justify-content-between">
+                <div class="d-flex align-items-center justify-content-between gap-2">
                     <div class="seller-stat-value text-danger" id="newOrdersCount">{{ $pendingCount ?? 0 }}</div>
                     <span class="badge bg-danger-subtle text-danger small">Action Needed</span>
                 </div>
@@ -46,11 +46,11 @@
             </div>
         </div>
     </div>
-    <div class="col-md-4 col-sm-6">
+    <div class="col-12 col-md-4">
         <div class="seller-stat-card cursor-pointer" onclick="ZyraSeller.setOrderStage('processing')" role="button" title="View Orders Currently in Packing">
             <div class="seller-stat-icon bg-gold-soft text-warning"><i class="bi bi-box-seam"></i></div>
             <div class="flex-grow-1">
-                <div class="d-flex align-items-center justify-content-between">
+                <div class="d-flex align-items-center justify-content-between gap-2">
                     <div class="seller-stat-value text-warning" id="packingOrdersCount">{{ $processingCount ?? 0 }}</div>
                     <span class="badge bg-warning-subtle text-dark small">In Progress</span>
                 </div>
@@ -58,11 +58,11 @@
             </div>
         </div>
     </div>
-    <div class="col-md-4 col-sm-12">
+    <div class="col-12 col-md-4">
         <div class="seller-stat-card cursor-pointer" onclick="ZyraSeller.setOrderStage('shipped')" role="button" title="View Dispatched Orders">
             <div class="seller-stat-icon bg-success-soft text-success"><i class="bi bi-truck"></i></div>
             <div class="flex-grow-1">
-                <div class="d-flex align-items-center justify-content-between">
+                <div class="d-flex align-items-center justify-content-between gap-2">
                     <div class="seller-stat-value text-success" id="dispatchedOrdersCount">{{ $shippedCount ?? 0 }}</div>
                     <span class="badge bg-success-subtle text-success small">Shipped</span>
                 </div>
@@ -103,7 +103,7 @@
                 </li>
             </ul>
 
-            <div class="d-flex align-items-center gap-2">
+            <div class="d-flex flex-wrap align-items-center gap-2">
                 <span class="badge bg-light text-muted border px-2 py-2" id="newOrdersResultCount">Loading orders...</span>
             </div>
         </div>

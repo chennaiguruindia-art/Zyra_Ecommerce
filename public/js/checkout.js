@@ -574,7 +574,9 @@ const ZyraCheckout = {
                 name: config.name || 'ZYRA Fashion',
                 description: config.description || '',
                 order_id: config.order_id,
+                remember_customer: false,
                 prefill: config.prefill || {},
+                readonly: config.readonly || { email: true, contact: true },
                 theme: config.theme || { color: '#18181b' },
                 handler: (response) => resolve(response),
                 modal: {

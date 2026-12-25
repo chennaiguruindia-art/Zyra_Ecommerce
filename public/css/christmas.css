@@ -513,6 +513,7 @@ body.zyra-christmas-theme {
     }
 
     .zyra-christmas-theme .zyra-header .zyra-brand-logo {
+        position: absolute;
         left: 41%;
         top: 50%;
         transform: translate(-50%, -50%);

@@ -351,10 +351,21 @@ class CheckoutController extends Controller
 
         $razorpay = app(RazorpayService::class);
 
+        $authUser = Auth::user();
+        $prefillEmail = trim((string) ($authUser?->email ?: $data['email']));
+        $rawPhone = (string) ($authUser?->phone_number ?: $data['phone']);
+        $phoneDigits = preg_replace('/\D+/', '', $rawPhone) ?? '';
+        if (strlen($phoneDigits) === 12 && str_starts_with($phoneDigits, '91')) {
+            $phoneDigits = substr($phoneDigits, 2);
+        } elseif (strlen($phoneDigits) > 10) {
+            $phoneDigits = substr($phoneDigits, -10);
+        }
+        $prefillContact = strlen($phoneDigits) === 10 ? '+91' . $phoneDigits : trim($rawPhone);
+
         try {
             $paymentOrder = $razorpay->createOrder($totals['total'], $totals['receipt'], [
-                'user_email' => $data['email'],
-                'user_phone' => $data['phone'],
+                'user_email' => $prefillEmail,
+                'user_phone' => $prefillContact,
             ]);
         } catch (\Throwable $e) {
             Log::warning('Razorpay order creation failed', ['error' => $e->getMessage()]);
@@ -389,10 +400,15 @@ class CheckoutController extends Controller
                 'currency' => $razorpay->currency(),
                 'name' => 'ZYRA Fashion',
                 'description' => 'Payment for order ' . $totals['receipt'],
+                'remember_customer' => false,
                 'prefill' => [
                     'name' => trim($data['first_name'] . ' ' . ($data['last_name'] ?? '')),
-                    'email' => $data['email'],
-                    'contact' => $data['phone'],
+                    'email' => $prefillEmail,
+                    'contact' => $prefillContact,
+                ],
+                'readonly' => [
+                    'email' => true,
+                    'contact' => true,
                 ],
                 'theme' => ['color' => '#18181b'],
             ],
