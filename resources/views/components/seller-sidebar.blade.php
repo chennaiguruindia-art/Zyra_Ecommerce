@@ -1,10 +1,11 @@
-<!-- Seller Sidebar Navigation -->
-<aside class="seller-sidebar collapse d-lg-block" id="sellerSidebarCollapse">
-    <div class="seller-sidebar-head d-lg-none d-flex justify-content-between align-items-center mb-3">
-        <strong class="text-uppercase small text-muted">Seller Navigation</strong>
-        <button type="button" class="btn-close text-reset" data-bs-toggle="collapse" data-bs-target="#sellerSidebarCollapse"></button>
+<!-- Seller Sidebar Navigation (Sticky on Desktop, Slide-Out Drawer on Mobile) -->
+<aside class="seller-sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="sellerSidebarOffcanvas" aria-labelledby="sellerSidebarLabel">
+    <div class="offcanvas-header seller-sidebar-head d-lg-none border-bottom">
+        <strong class="offcanvas-title text-uppercase small text-muted" id="sellerSidebarLabel">Seller Navigation</strong>
+        <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" data-bs-target="#sellerSidebarOffcanvas" aria-label="Close"></button>
     </div>
-    <ul class="nav flex-column seller-nav">
+    <div class="offcanvas-body seller-sidebar-body">
+    <ul class="nav flex-column seller-nav w-100">
 
         {{-- Dashboard --}}
         <li class="seller-nav-item">
@@ -137,4 +138,5 @@
         </li>
 
     </ul>
+    </div>
 </aside>

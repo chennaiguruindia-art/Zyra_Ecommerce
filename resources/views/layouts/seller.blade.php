@@ -33,8 +33,8 @@
     <!-- Seller Top Bar (Clean, Luxury White Background with high-contrast brand styling) -->
     <header class="seller-topbar">
         <div class="seller-topbar-inner px-3 px-md-4">
-            <div class="d-flex align-items-center gap-3">
-                <button class="btn btn-sm btn-outline-dark d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#sellerSidebarCollapse" aria-expanded="false" aria-controls="sellerSidebarCollapse" title="Toggle Navigation">
+            <div class="d-flex align-items-center gap-2 gap-md-3">
+                <button class="btn btn-sm btn-outline-dark d-lg-none seller-menu-toggle" type="button" data-bs-toggle="offcanvas" data-bs-target="#sellerSidebarOffcanvas" aria-controls="sellerSidebarOffcanvas" title="Toggle Navigation">
                     <i class="bi bi-list fs-5"></i>
                 </button>
                 <a href="{{ route('seller.dashboard') }}" class="seller-brand" title="ZYRA Seller Hub Dashboard">

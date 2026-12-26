@@ -816,29 +816,125 @@ body.seller-panel-body {
 /* ------------------------------------------------------------------
    11. Responsive Design
    ------------------------------------------------------------------ */
+.seller-sidebar-body {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+}
+
+.seller-menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border-radius: 8px;
+    flex-shrink: 0;
+}
+
 @media (max-width: 991.98px) {
     .seller-wrapper {
+        display: block;
+        width: 100%;
+    }
+
+    .seller-sidebar.offcanvas-lg {
+        --bs-offcanvas-width: min(290px, 85vw);
+        width: min(290px, 85vw);
+        min-width: 0;
+        max-width: 85vw;
+        height: 100vh;
+        height: 100dvh;
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        flex: none;
+        padding: 0;
+        border-right: 1px solid var(--zyra-border);
+        border-bottom: none;
+        background-color: #ffffff;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+        z-index: 1055;
+        overflow: hidden;
+        display: flex;
         flex-direction: column;
     }
 
-    .seller-sidebar {
-        width: 100%;
-        min-width: 100%;
-        max-width: 100%;
-        flex: 0 0 auto;
-        position: static;
-        height: auto;
-        border-right: none;
-        border-bottom: 1px solid var(--zyra-border);
-        padding: 1rem 1rem 1.5rem;
-        z-index: auto;
+    .seller-sidebar-head {
+        padding: 1rem 1.1rem;
+        flex-shrink: 0;
+        background: #faf8f5;
+    }
+
+    .seller-sidebar-body {
+        flex: 1 1 auto;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+        padding: 0.85rem 0.9rem 2rem;
     }
 
     .seller-main {
+        width: 100%;
         padding: 1.25rem 1rem 2.5rem;
     }
 
     .seller-nav-sub-item .seller-nav-sub-link {
         padding-left: 1.1rem;
+    }
+
+    .seller-page-header {
+        margin-bottom: 1.25rem;
+    }
+
+    .seller-page-header h1 {
+        font-size: 1.3rem;
+    }
+}
+
+@media (max-width: 575.98px) {
+    :root {
+        --seller-topbar-h: 60px;
+    }
+
+    .seller-brand {
+        gap: 6px;
+    }
+
+    .seller-logo-image {
+        width: 86px;
+        height: 32px;
+    }
+
+    .seller-hub-pill {
+        font-size: 0.56rem;
+        padding: 2px 6px;
+        letter-spacing: 0.05em;
+    }
+
+    .seller-topbar-link {
+        padding: 0.35rem 0.55rem;
+    }
+
+    .seller-user-btn {
+        padding: 0.35rem 0.6rem;
+        font-size: 0.8rem;
+    }
+
+    .seller-stat-card {
+        padding: 1rem;
+        gap: 12px;
+    }
+
+    .seller-stat-icon {
+        width: 42px;
+        height: 42px;
+        font-size: 1.25rem;
+    }
+
+    .seller-stat-value {
+        font-size: 1.35rem;
     }
 }
