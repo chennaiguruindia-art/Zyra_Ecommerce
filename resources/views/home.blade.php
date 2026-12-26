@@ -316,7 +316,7 @@
     align-items: center;
     text-decoration: none;
     flex: 0 0 auto;
-    width: 76px;
+    width: 82px;
     transition: transform 0.2s ease;
 }
 
@@ -376,16 +376,65 @@
 }
 
 .festive-cat-label {
-    font-size: 0.78rem;
+    font-size: 0.74rem;
     font-weight: 600;
     color: var(--festive-text);
-    margin-top: 6px;
+    margin-top: 7px;
     text-align: center;
-    line-height: 1.2;
-    white-space: nowrap;
+    line-height: 1.22;
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
     overflow: hidden;
-    text-overflow: ellipsis;
-    max-width: 76px;
+    max-width: 82px;
+}
+
+@media (max-width: 767.98px) {
+    .festive-carousel-arrow {
+        width: 32px;
+        height: 32px;
+        font-size: 0.92rem;
+        opacity: 0.76;
+    }
+
+    .festive-carousel-indicators {
+        bottom: 8px;
+        gap: 5px;
+    }
+
+    .festive-carousel-indicator {
+        width: 6px;
+        height: 6px;
+    }
+
+    .festive-carousel-indicator.active {
+        width: 18px;
+    }
+
+    .festive-cat-strip {
+        gap: 12px;
+        padding: 4px 2px 10px;
+    }
+
+    .festive-cat-item {
+        width: 76px;
+    }
+
+    .festive-cat-circle {
+        width: 68px;
+        height: 68px;
+    }
+
+    .festive-cat-label {
+        font-size: 0.7rem;
+        max-width: 76px;
+    }
+
+    .festive-craft-card {
+        gap: 14px;
+        padding: 16px;
+    }
 }
 
 /* ── Heritage Craft Highlight Card ───────────────────────────────── */

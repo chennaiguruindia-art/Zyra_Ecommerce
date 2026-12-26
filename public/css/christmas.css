@@ -481,19 +481,41 @@ body.zyra-christmas-theme {
     }
 
     .zyra-xmas-gift-wrap {
-        left: 10px;
-        bottom: 10px;
-        gap: 3px;
+        left: 12px;
+        bottom: 14px;
+        gap: 0;
     }
 
     .zyra-xmas-gift-label {
-        font-size: 0.52rem;
-        padding: 1px 6px;
+        display: none !important;
     }
 
     .zyra-xmas-gift-btn {
-        width: 42px;
-        height: 42px;
+        width: 40px;
+        height: 40px;
+        box-shadow: 0 4px 14px rgba(13, 34, 25, 0.32), 0 0 0 2px rgba(212, 175, 55, 0.25);
+    }
+
+    .zyra-xmas-snowman {
+        display: none !important;
+    }
+
+    .zyra-christmas-theme .zyra-promo-bar {
+        padding: 5px 0;
+    }
+
+    .zyra-christmas-theme .zyra-promo-msg {
+        font-size: 0.68rem !important;
+        line-height: 1.25;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: calc(100% - 56px);
+    }
+
+    .zyra-christmas-theme .zyra-promo-tag.zyra-xmas-tag,
+    .zyra-christmas-theme .zyra-promo-tag {
+        display: none !important;
     }
 
     .zyra-xmas-snow-toggle {
